@@ -1,0 +1,6 @@
+interface:
+  display_name: "亚马逊市调报告生成"
+  short_description: "先询问确认品牌与研究配置，再按最终版母版生成可追溯的市调报告"
+  default_prompt: "Use $amazon-market-research-report to first ask me to confirm the report configuration, then analyze the provided data and produce a reference-matched market-research workbook."
+policy:
+  allow_implicit_invocation: true

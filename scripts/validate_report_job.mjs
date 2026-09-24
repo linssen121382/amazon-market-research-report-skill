@@ -1,0 +1,10 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {validateJob,validateFiles} from './report_contract.mjs';
+const args = Object.fromEntries(process.argv.slice(2).reduce((a,x,i,all)=>i%2?a:[...a,[x.replace(/^--/,''),all[i+1]]],[]));
+if (!args.job) throw new Error('Usage: node validate_report_job.mjs --job <job.json> --stage configuration|build');
+const job = JSON.parse(await fs.readFile(args.job,'utf8'));
+const options = {stage:args.stage||'build'};
+const result = validateJob(job,options);
+await validateFiles(job,path.dirname(path.resolve(args.job)),options);
+console.log(JSON.stringify(result,null,2));

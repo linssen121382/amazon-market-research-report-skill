@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {validateJob,validateConfiguration,coverageFor,textRows,scopeKeys} from './report_contract.mjs';
+import {verifyPanel} from './reference_layout.mjs';
+const meta={schema_version:3,site:'US',market:'test category',previous_period:'2026-07',current_period:'2026-08',company_brands:['Own'],core_competitors:['Core'],source_paths:['fixture.xlsx'],reference_workbook_path:'reference.xlsx',previous_days:30,current_days:30,xiyou_requested:true,xiyou_available:true,xiyou_completed:false,root_cause_status:'incomplete',xiyou_status_note:'Synthetic fixture has no external evidence'};
+meta.configuration={status:'confirmed',confirmed_at:'2026-09-08',user_confirmation:'Synthetic test fixture only',purpose:'test',company_mode:'named',competitor_mode:'named',limitations:[],scope:Object.fromEntries(scopeKeys.map(k=>[k,meta[k]]))};
+const item=(subject)=>({subject,narrative:'Synthetic source observation.',claim_type:'source',evidence_ids:['s1']});
+const job={meta,previous:[{brand:'Core',parent_asin:'p1',asin:'c1',monthly_sales_raw:300}],current:[{brand:'Core',parent_asin:'p1',asin:'c1',monthly_sales_raw:600}],source_evidence:[{id:'s1',sheet:'Source',range:'A1:B2',description:'Synthetic'}],selected_brands:['Core'],priority_brands:[{brand:'Core',display_role:'竞品品牌',conclusion_section:'core_competitors',reason:'Synthetic priority',selected_parents:['p1']}],brand_roles:[{brand:'Core',role:'竞品品牌'}],analysis:{executive_summary:'Synthetic summary.',market_summary:[item('Market')],head_brands:[item('Core')],growth_brands:[item('Core')],core_competitors:[item('Core')],entrants:[{subject:'Scope',narrative:'No entrants in fixture.',claim_type:'scope'}],company_brand:[item('Own')],strategies:[{kind:'not_applicable',narrative:'No business recommendation in a synthetic fixture.'}]},root_cause_evidence:[]};
+const checks=[];
+function pass(name,fn){fn();checks.push(name);}
+function fails(name,edit,pattern){pass(name,()=>{const j=structuredClone(job);edit(j);assert.throws(()=>validateJob(j),pattern);});}
+pass('Confirmed partial report accepted, not mislabeled completed',()=>assert.equal(validateJob(job).root_cause_status,'incomplete'));
+fails('Unanswered configuration rejected',j=>delete j.meta.configuration,/配置未确认/);
+fails('Changed scope rejected',j=>j.meta.company_brands=['Changed'],/配置已变更/);
+fails('Named company cannot be an empty array',j=>{j.meta.company_brands=[];j.meta.configuration.scope.company_brands=[];},/自有品牌配置/);
+fails('Missing company section rejected',j=>j.analysis.company_brand=[],/company_brand/);
+fails('Wrong core competitor rejected',j=>j.analysis.core_competitors=[item('Other')],/遗漏|未进入/);
+fails('Highlighted surge missing from growth rejected',j=>{j.brand_roles=[{brand:'Core',role:'飙升品牌'}];j.priority_brands[0].display_role='飙升品牌';j.analysis.growth_brands=[item('Other')];},/growth_brands/);
+fails('Priority parent selection below gross coverage rejected',j=>j.priority_brands[0].selected_parents=['wrong'],/低于70%/);
+fails('Invalid narrative evidence ID rejected',j=>j.analysis.head_brands[0].evidence_ids=['missing'],/有效证据/);
+fails('Source-only causal assertion rejected',j=>j.analysis.head_brands[0].claim_type='causal',/外部根因/);
+fails('Research task cannot replace strategy',j=>j.analysis.strategies[0].kind='research',/研究待办/);
+fails('Legacy completed job rejected',j=>{j.meta.xiyou_completed=true;j.meta.root_cause_status='completed';},/每次工具调用/);
+pass('Gross movement denominator handles positive-negative offsets',()=>{const c=coverageFor([{brand:'X',parent_asin:'a',delta:100,previous:0,current:100},{brand:'X',parent_asin:'b',delta:-90,previous:90,current:0}],'X',['a']);assert.equal(c.gross,190);assert(c.ratio<0.7);});
+pass('Long Chinese narratives exceed old 8-row ceiling',()=>assert(textRows('中文正文'.repeat(500))>8));
+pass('Explicit line breaks consume real height',()=>assert(textRows('一\n'.repeat(40))>textRows('一'.repeat(40))));
+pass('Narrower panel needs more rows',()=>assert(textRows('中文'.repeat(200),{widthPx:300})>textRows('中文'.repeat(200),{widthPx:800})));
+pass('Explicit no-company configuration accepted',()=>{const m=structuredClone(meta);m.company_brands=[];m.configuration.scope.company_brands=[];m.configuration.company_mode='none';validateConfiguration({meta:m});});
+const windows={previous:{start:'2026-07-01',end:'2026-07-30'},current:{start:'2026-08-01',end:'2026-08-30'}};
+const complete=structuredClone(job);complete.meta.company_brands=[];complete.meta.configuration.scope.company_brands=[];complete.meta.configuration.company_mode='none';complete.meta.xiyou_completed=true;complete.meta.root_cause_status='completed';complete.meta.evidence_windows=windows;complete.selected_brands=['Core'];
+complete.xiyou_call_manifest=[{id:'c1',tool:'test_tool',status:'success',raw_path:'raw.json'}];
+complete.root_cause_evidence=[{id:'e1',brand:'Core',parent_asin:'p1',status:'complete',call_ids:['c1'],observations:Object.entries(windows).flatMap(([period,w])=>['price_promotion','traffic_ads','bsr_or_orders','keywords'].map(dimension=>({id:period+dimension,dimension,period,...w,coverage:'aligned',summary:'Synthetic only',call_ids:['c1']}))),events:[],alternatives_checked:['Synthetic comparison']}];
+pass('Highlighted growth cannot ignore retained root evidence',()=>{const j=structuredClone(complete);j.brand_roles=[{brand:'Core',role:'飙升品牌'}];j.priority_brands[0].display_role='飙升品牌';assert.throws(()=>validateJob(j),/仍只引用源表/);});
+pass('Aligned full profile meets coverage',()=>assert.equal(validateJob(complete).coverage[0].ratio,1));
+pass('Seven-day data cannot pass as monthly',()=>{const j=structuredClone(complete);j.root_cause_evidence[0].observations[0].start='2026-07-24';assert.throws(()=>validateJob(j),/对齐观测/);});
+pass('Missing timeline provenance rejected',()=>{const j=structuredClone(complete);j.root_cause_evidence[0].events=[{date:'2026-08-03',action:'Synthetic',observation_ids:['wrong']}];assert.throws(()=>validateJob(j),/不存在的观测/);});
+pass('Over-short narrative block rejected independently of file writer',()=>{
+ const keys=['market_summary','head_brands','growth_brands','core_competitors','entrants','company_brand','strategies'];
+ const text='中文长段落'.repeat(300),a=Object.fromEntries(keys.map(k=>[k,[{narrative:text}]]));
+ const manifest={core:'Short',layout:keys.map((key,i)=>({key,range:`AA${i+8}:AF${i+8}`,start:i+8,end:i+8,fontSize:10,text:key==='strategies'?`1. ${text}`:text}))};
+ const sheet={getRange:r=>({values:[[r==='AA7'?'Short':text]],format:{columnWidth:18,rowHeight:r==='AA7'?31:18}})};
+ assert.throws(()=>verifyPanel(sheet,manifest,a),/裁切/);
+});
+console.log(JSON.stringify({passed:checks.length,checks},null,2));
