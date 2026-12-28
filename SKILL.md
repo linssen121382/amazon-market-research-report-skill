@@ -1,6 +1,6 @@
 ---
 name: amazon-market-research-report
-description: Turn Amazon category exports and optional competitor evidence into a formula-driven Chinese monthly market-research workbook, including source cleaning, brand and parent-ASIN reconciliation, root-cause analysis, executive conclusions, and next-month actions. Use for reusable category/monthly reports; do not use for a single-ASIN lookup or non-Amazon research.
+description: Collect Amazon Best Sellers rankings via the SellerSprite browser extension (卖家精灵插件抓榜、BSR Top100、榜单导出) or import historical ranking snapshots. Turn Amazon category exports and optional competitor evidence into a formula-driven Chinese monthly market-research workbook, including source cleaning, brand and parent-ASIN reconciliation, root-cause analysis, executive conclusions, and next-month actions. Use for reusable category/monthly reports; do not use for a single-ASIN lookup or non-Amazon research.
 ---
 
 # Amazon Market Research Report
@@ -13,6 +13,8 @@ description: Turn Amazon category exports and optional competitor evidence into 
 - `current` 直接继续。遇到断网、权限受限、缺少 Git 或 Node、`skipped`、`local_changes_or_unknown_version` 时简短说明未更新，保留本地版继续任务。不要强制覆盖。
 - `busy` 时稍后复查目录是否可用，勿删除其他进程的锁。仅在 `restore_required` 时暂停，提示从返回的 backup 路径恢复到 root。
 - 此检查适用于独立安装在 skills 目录内的完整技能包。维护源码、审查代码和检查安装状态时无需执行。旧版本按时间保存在 skills 同级的 skill-backups/amazon-market-research-report/ 下。
+
+市调取数、卖家精灵插件抓榜或导入榜单时，先按 [卖家精灵榜单采集与核验](references/sellersprite-bsr.md) 执行。仅抓榜时交付原表、核验结果和缺口后结束。做月报时按下方阶段继续。
 
 Follow the four review stages below for every monthly report. Generate the final workbook only after the user approves the complete manuscript. Infer technical column mappings yourself; do not ask the user to calculate metrics or draft conclusions. Treat a user-supplied final workbook as authority for layout and writing style, never as evidence for another category/month. Otherwise use [assets/canonical-market-report-template.xlsx](assets/canonical-market-report-template.xlsx).
 
