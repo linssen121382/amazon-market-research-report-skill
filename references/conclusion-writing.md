@@ -3,12 +3,12 @@
 ## Editorial contract
 Read the actual reference conclusions before drafting; extract section roles, depth, paragraph rhythm and the decisions they answer. Never reuse another category's numbers, brands, causal claims or seasonality as evidence. Brand counts and paragraph lengths follow business materiality, not a fixed word quota.
 
-The desired output is an operating interpretation, not a research log. Before writing, summarize the material findings privately as: observed movement → best-supported explanation or unresolved issue → consequence for the confirmed business purpose. Select evidence that distinguishes explanations, rather than pasting every metric. Preserve the source/evidence IDs in the existing job contract; this planning note is not an extra user deliverable.
+The desired output is an operating interpretation. First use [conclusion-synthesis.md](conclusion-synthesis.md) to establish the argument. Write a governing judgment and scoped reasons, then select the evidence that supports or challenges each. Preserve the source/evidence IDs in the existing job contract; the planning notes are internal. Do not manufacture a single governing cause when the evidence supports parallel findings instead.
 
 1. Market: explain who contributes growth/decline, which brands offset it, and whether a falling share is numerator weakness or denominator expansion. Distinguish sample changes from market demand. Concentration is evidence for a business judgment, not the headline by default.
 2. Head brands: reconcile the brand and material historical parents; explain the supported mechanism. Do not treat a single child's present-day rank as a monthly parent trend.
 3. Growth brands: separate continuing-parent lift, new-parent/sample entry and exits. Describe the tactic only when the date and response agree.
-4. Core competitors: dedicated, expanded section. Brand contribution lead, then one paragraph per material parent, including contrasting positive/negative parents. Follow meaningful dates through baseline, promotion, post-promotion and child handoff; name the traffic lane and decisive keywords. Stable price/no observed Deal can itself rule out a promotion story.
+4. Core competitors: dedicated, expanded section. Lead with the brand judgment and use material-parent paragraphs to explain positive/negative contributions. Follow meaningful dates through baseline, promotion, post-promotion and child handoff; name the traffic lane and decisive keywords. Stable price/no observed Deal can itself rule out a promotion story.
 5. Entrants: product/material/pack and listing age, price position, natural/paid route into the sample. Old listings crossing a threshold are not launches. Label unavailable age evidence rather than inventing it.
 6. Company: relative market performance, continuing/new/exited parent contribution and supported operating gaps. Explicit no-company configuration gets a short not-applicable statement; missing configuration stops the run.
 7. Strategy: explain what to do, for which product/parent, when and why. Use conditional tests if conversion, inventory or margin is missing. Evidence collection belongs in the evidence-sheet follow-up block, not in place of business choices.
@@ -19,10 +19,13 @@ The executive summary answers what changed, what mechanism is sufficiently suppo
 
 Section headings may add a concise finding when evidence supports it, following the reference's hierarchy. The first sentence of a material brand paragraph should give the interpretation, with the parent/child identifiers used to locate the supporting case. Do not make readers infer the conclusion from a chain of ASINs and numbers.
 
-## Paragraph pattern
-Brand lead: brand net delta and share change, then the positive and negative historical parents carrying the gross movement. This tells the reader why those links receive attention.
-Parent paragraph: parent contribution → material page/variation, price and promotion changes → child-level natural/paid lane change (SP/SB/SBV/SOR) → principal keywords and paid/natural positions → BSR/order response → supported mechanism. Omit a dimension from the executive paragraph only when the internal brief records why it has no decision value or the evidence is unavailable.
-Brand close: the best-supported explanation for the brand movement, its strongest alternative, and the operating implication. A list of parent deltas without this close is unfinished.
+## Judgment-first paragraphs
+
+Write: scoped judgment → decisive evidence and reasoning → business implication → material local uncertainty. A change percentage alone is not the judgment. Do not mechanically enumerate every available metric.
+
+At brand level, contributions explain why the selected parents matter. Within a parent, retain dates, lanes, terms, BSR/orders and page changes that distinguish explanations; review other dimensions internally. The evidence inventory remains complete even when the narrative is selective. Use product-line names and append important ASINs for location, without repeatedly making readers decode identifiers.
+
+Finish the brand with the most useful synthesis the evidence permits. This may be a reconciled problem location or an unresolved conflict with a clear business consequence; it need not be a completed causal mechanism or an intervention. Do not let the final sentence repeatedly retract a supported lead.
 
 Illustrative pattern only (bracketed facts must come from this job):
 “［父体］贡献［增量］。［日期］促销由［旧子体］切换至［新子体］，结束后价格保持在［区间］；［词］自然位与［BSR/订单］在［窗口］仍保持改善，支持［承接判断］。但［反证］意味着目前只能判断［边界］。”
@@ -36,7 +39,7 @@ Use exact keyword strings, placement/type and page changes when they discriminat
 
 After parent-level analysis, close the company section with the supported priorities: which product/parent deserves expansion or a retention test, which needs repair, and which should be maintained or deferred. Use only applicable choices, not a mandatory four-bucket template. Explain the trade-off when two actions compete for the same resources. With no company brand, provide market-level implications without pretending to know an operator's product economics.
 
-Present strategies in priority/dependency order. Each narrative names the target, operating change, reason from the findings, timing or relative sequence, and the observation that would justify continuing, expanding or stopping. Detailed measurement, risks and limits stay in existing structured fields/evidence sheets. A test must change something observable (price path, child selection, targeting or page message where justified); 'check the data' alone belongs in research follow-ups. If evidence cannot support an intervention, make no operating recommendation for that target. Missing information does not itself justify maintaining, deferring or pausing actual operations.
+Present strategies in priority/dependency order and explain why one option precedes another. Separate a justified target priority from an unproven intervention choice. If symptoms have competing explanations, specify observed conditions that select one test; do not change price and advertising together merely because both moved historically. Each action names the target, observable change, timing/conditions and continue/stop evidence. Research alone belongs in follow-ups. If no intervention is supportable, say so for that target without weakening other findings. Missing information does not itself justify maintaining, deferring or pausing actual operations.
 
 Unknown margin and inventory prohibit invented price floors, budgets and guaranteed results, but do not prevent choosing an evidence-backed priority. Use relative timing such as 'after the next promotion' when calendar/seasonality evidence is missing. Never inherit seasonal language or event dates from the reference.
 
@@ -49,9 +52,13 @@ If the price-restoration observations or controllable comparison are absent, do 
 When monthly sales and traffic disagree, check in order: matching windows/grain → historical/current parent conflict → switched children → price/Deal/availability → independent BSR/orders. Record checks and results. Stop after available sources and one targeted follow-up have been exhausted; state what remains unresolved and restrict only affected claims. Never write “多子体承接” as an established cause merely because alternatives are missing.
 
 ## Main text vs audit details
+
+展示页写给经营团队。每段先说变化集中在哪里，或哪个动作应优先，再用能解释判断的数字、日期或关键词支撑。表头、摘要和结论省去调系数、邻位补值、清洗与复算过程，也省去“按要求调整后”一类制表对话。必要的参数和计算说明集中放在《数据说明》。
+
+样本变化会影响判断时，直接写业务事实，例如“新增销量主要来自新入榜链接”。估算销量用“榜内估算销量”等准确表述。若两期数据不足以判断实际需求走势，聚焦有依据的品牌份额或产品结构变化。定稿时删去重复报数和不影响决策的括注，保留会改变判断的反证。
 Author `narrative` for each analysis item. It may contain intentional newlines. Group related parent items under the correct brand section; do not concatenate every metadata label into the prose. Use `evidence_ids` to preserve provenance; factual conclusions can cite source reconciliation IDs, while causal claims must also cite collected evidence. Retain dates and contrasts that explain a tactic even if this needs more than two or three numbers.
 
-Keep one concise, local limitation where it changes the reader's decision. Preserve material contradictions and uncertainty, but move repeated method explanations, failed-call details, correction history, '本轮未补齐' and '旧版未沿用' commentary to `数据说明` or evidence/research follow-ups. Do not remove the visible overall incomplete label. Prefer '现有证据不足以形成扩量建议' to a list of every interpretation that cannot be made; this is a limit on the report, not an instruction to pause operations.
+Keep local limitations where they change interpretation or action. Distinguish factual contribution, supported explanation, provisional hypothesis and unknowns; the completeness label is not a grade for every finding. Preserve material contradictions, but move repeated methods, failed calls and correction history to supporting sheets. Do not remove the visible overall incomplete label. A limit on the report is not an instruction to pause operations.
 
 Before assigning a 'repair keyword' priority, inspect all returned own-brand rows, current sibling membership and higher-contribution terms. A sampled child's zero observed organic traffic does not establish a parent/brand gap or conversion failure. If a sibling supplies organic coverage, describe the observed division of exposure without claiming it is intentional or efficient. Evaluate the overall parent outcome before recommending a transfer.
 

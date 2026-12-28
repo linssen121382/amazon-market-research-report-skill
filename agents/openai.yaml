@@ -1,6 +1,6 @@
 interface:
   display_name: "亚马逊市调报告生成"
-  short_description: "先询问确认品牌与研究配置，再按最终版母版生成可追溯的市调报告"
-  default_prompt: "Use $amazon-market-research-report to first ask me to confirm the report configuration, then analyze the provided data and produce a reference-matched market-research workbook."
+  short_description: "先审环比同比数据，在对话中逐板块审稿，整稿确认后按母版生成 Excel"
+  default_prompt: "用 $amazon-market-research-report 先采集三期数据，在对话中给我审查环比和同比。数据确认后逐板块分析，每段等我审阅。完整稿经我确认后，按指定格式生成 Excel。"
 policy:
   allow_implicit_invocation: true

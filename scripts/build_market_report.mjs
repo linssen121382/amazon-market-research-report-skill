@@ -406,7 +406,7 @@ function buildDisplay(sheet, analysis, previousLabel, currentLabel, currency, re
   };
   const allBorder = { preset: "all", style: "thin", color: COLORS.canonicalBorder };
   mergeBlock("A1:Y1", `${currentLabel}${meta.market || "Amazon品类"}市场月报`, {
-    fill: COLORS.canonicalTitle, font: { bold: true, size: 19, typeface: "Carlito" },
+    fill: COLORS.canonicalTitle, font: { bold: true, size: 19, name: "Carlito" },
     horizontalAlignment: "center", verticalAlignment: "center", borders: allBorder,
   });
   sheet.getRange("A1:Y1").format.rowHeight = 24;
@@ -447,7 +447,7 @@ function buildDisplay(sheet, analysis, previousLabel, currentLabel, currency, re
     roles.push([c?roleFor(c.brand,roleMap,c):""]);
   }
   sheet.getRange(`A${first}:I${last}`).values=left; sheet.getRange(`J${first}:R${last}`).values=right; sheet.getRange(`S${first}:Y${last}`).values=compare; sheet.getRange(`Z${first}:Z${last}`).values=roles;
-  sheet.getRange(`A${first}:Z${last}`).format={font:{size:10,typeface:"Carlito"},verticalAlignment:"center",horizontalAlignment:"center",borders:allBorder};
+  sheet.getRange(`A${first}:Z${last}`).format={font:{size:10,name:"Carlito"},verticalAlignment:"center",horizontalAlignment:"center",borders:allBorder};
   for(const c of ["D","M"]) sheet.getRange(`${c}${first}:${c}${last}`).format.numberFormat="#,##0.0";
   for(const c of ["E","F","N","O","W"]) sheet.getRange(`${c}${first}:${c}${last}`).format.numberFormat=`"${currency}"#,##0.0`;
   for(const c of ["G","H","I","P","Q","R","S","T","X","Y"]) sheet.getRange(`${c}${first}:${c}${last}`).format.numberFormat="0.0%";
@@ -465,9 +465,9 @@ function buildDisplay(sheet, analysis, previousLabel, currentLabel, currency, re
   for(const c of ["G","H","I","P","Q","R","S","T","X","Y"])sheet.getRange(`${c}${totalRow}`).format.numberFormat="0.0%";
   sheet.getRange(`A${totalRow}:AF${totalRow}`).format.rowHeight=22;
 
-  mergeBlock("AA6:AF6","二、结论分析｜品牌→链接→动作→流量→关键词→策略",{fill:COLORS.green,font:{bold:true,size:13,typeface:"宋体"},horizontalAlignment:"center",verticalAlignment:"center",borders:allBorder});
+  mergeBlock("AA6:AF6","二、结论分析｜品牌→链接→动作→流量→关键词→策略",{fill:COLORS.green,font:{bold:true,size:13,name:"宋体"},horizontalAlignment:"center",verticalAlignment:"center",borders:allBorder});
   const core=(meta.root_cause_status === 'incomplete' ? '根因分析未完成。' : '') + analysis.executive_summary;
-  mergeBlock("AA7:AF7",`核心判断：${core}`,{fill:COLORS.sand,font:{bold:true,size:10,typeface:"宋体",color:"#7F6000"},wrapText:true,verticalAlignment:"center",horizontalAlignment:"left",borders:allBorder});
+  mergeBlock("AA7:AF7",`核心判断：${core}`,{fill:COLORS.sand,font:{bold:true,size:10,name:"宋体",color:"#7F6000"},wrapText:true,verticalAlignment:"center",horizontalAlignment:"left",borders:allBorder});
   sheet.getRange("AA6:AF6").format.rowHeight=24; sheet.getRange("AA7:AF7").format.rowHeight=30;
   let row=8; const numbered=flattenAnalysis(analysis); let sectionNo=1;
   for(const section of numbered){
@@ -475,9 +475,9 @@ function buildDisplay(sheet, analysis, previousLabel, currentLabel, currency, re
     const paragraph=analysisParagraph(section.items);
     // Reserve a normal-height row for CJK/Latin wrapping and renderer font fallback.
     const bodyRows=textRows(paragraph,{widthPx:panelWidthPx,fontSize:profile.formats.body.font.size})+1;
-    mergeBlock(`AA${row}:AF${row}`,`${sectionNo}、${section.title}`,{fill:COLORS.canonicalTitle,font:{bold:true,size:11,typeface:"宋体"},verticalAlignment:"center",borders:allBorder});
+    mergeBlock(`AA${row}:AF${row}`,`${sectionNo}、${section.title}`,{fill:COLORS.canonicalTitle,font:{bold:true,size:11,name:"宋体"},verticalAlignment:"center",borders:allBorder});
     sheet.getRange(`AA${row}:AF${row}`).format.rowHeight=22; row+=1;
-    mergeBlock(`AA${row}:AF${row+bodyRows-1}`,paragraph,{fill:COLORS.conclusionBody,font:{size:10,typeface:"宋体"},wrapText:true,verticalAlignment:"top",horizontalAlignment:"left",borders:allBorder});
+    mergeBlock(`AA${row}:AF${row+bodyRows-1}`,paragraph,{fill:COLORS.conclusionBody,font:{size:10,name:"宋体"},wrapText:true,verticalAlignment:"top",horizontalAlignment:"left",borders:allBorder});
     layout.push({key:section.key,header:`AA${row-1}:AF${row-1}`,range:`AA${row}:AF${row+bodyRows-1}`,start:row,end:row+bodyRows-1,text:paragraph,fontSize:profile.formats.body.font.size});
     for(let rr=row;rr<row+bodyRows;rr+=1)sheet.getRange(`A${rr}:AF${rr}`).format.rowHeight=18;
     row+=bodyRows; sectionNo+=1;
@@ -486,9 +486,9 @@ function buildDisplay(sheet, analysis, previousLabel, currentLabel, currency, re
   if(strategies.length){
     const paragraph=strategies.map((x,i)=>`${i+1}. ${x.narrative}`).join("\n\n");
     const bodyRows=textRows(paragraph,{widthPx:panelWidthPx,fontSize:profile.formats.strategyBody.font.size})+1;
-    mergeBlock(`AA${row}:AF${row}`,`${sectionNo}、下月策略`,{fill:COLORS.gold,font:{bold:true,size:11,typeface:"宋体"},verticalAlignment:"center",borders:allBorder});
+    mergeBlock(`AA${row}:AF${row}`,`${sectionNo}、下月策略`,{fill:COLORS.gold,font:{bold:true,size:11,name:"宋体"},verticalAlignment:"center",borders:allBorder});
     sheet.getRange(`AA${row}:AF${row}`).format.rowHeight=22; row+=1;
-    mergeBlock(`AA${row}:AF${row+bodyRows-1}`,paragraph,{fill:COLORS.sand,font:{size:10,typeface:"宋体"},wrapText:true,verticalAlignment:"top",horizontalAlignment:"left",borders:allBorder});
+    mergeBlock(`AA${row}:AF${row+bodyRows-1}`,paragraph,{fill:COLORS.sand,font:{size:10,name:"宋体"},wrapText:true,verticalAlignment:"top",horizontalAlignment:"left",borders:allBorder});
     layout.push({key:'strategies',header:`AA${row-1}:AF${row-1}`,range:`AA${row}:AF${row+bodyRows-1}`,start:row,end:row+bodyRows-1,text:paragraph,fontSize:profile.formats.strategyBody.font.size});
     for(let rr=row;rr<row+bodyRows;rr+=1)sheet.getRange(`A${rr}:AF${rr}`).format.rowHeight=18;
     row+=bodyRows;

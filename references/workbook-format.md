@@ -84,6 +84,10 @@ Follow the compact monthly-report layout:
 
 Use a brand lead followed by material-parent paragraphs, separated by short line breaks. Allocate merged ordinary-height rows from text width and explicit line breaks without a fixed maximum row count. Never shorten conclusions to satisfy geometry. The narrative panel contains decision-relevant evidence; supporting detail remains in `品牌链接拆解` and `西柚根因证据`.
 
+Use finding-led section headings and first sentences, with visible separation between judgment and evidence. Keep the analytical brand-to-parent reconciliation complete while avoiding a metric-by-metric narrative checklist. Do not place literal Markdown emphasis markers in Excel cells; use supported formatting or separate ordinary-height title/body blocks.
+
+When a user requests a second market-total basis, place a clearly labeled formula-driven summary beside or below the existing total as requested. Include comparable-period totals and changes, preserve adjacent legends and the narrative anchor, and validate merged ranges before writing into an apparently blank row. The selected basis must be stated in the market conclusion; full-sample and subset values stay distinguishable.
+
 `reference_layout.mjs` imports the selected reference and samples real role/header/body styles and widths; it does not copy old reference findings. Its supported layout is A:Y tables with AA:AF conclusions. A differently structured user reference requires adapting the builder and validator before generation, not silent generic fallback. Keep the generated `.layout.json` beside the workbook for internal validation; it is not a requested user deliverable.
 
 Canonical `数据展示` geometry to preserve when no newer reference exists:

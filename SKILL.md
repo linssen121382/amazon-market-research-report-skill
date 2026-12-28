@@ -5,9 +5,9 @@ description: Turn Amazon category exports and optional competitor evidence into 
 
 # Amazon Market Research Report
 
-Produce the finished report after confirming the business configuration with the user. Infer technical column mappings yourself; do not ask the user to calculate metrics or draft conclusions. Treat a user-supplied final workbook as authority for layout and writing style, never as evidence for another category/month. Otherwise use [assets/canonical-market-report-template.xlsx](assets/canonical-market-report-template.xlsx).
+Follow the four review stages below for every monthly report. Generate the final workbook only after the user approves the complete manuscript. Infer technical column mappings yourself; do not ask the user to calculate metrics or draft conclusions. Treat a user-supplied final workbook as authority for layout and writing style, never as evidence for another category/month. Otherwise use [assets/canonical-market-report-template.xlsx](assets/canonical-market-report-template.xlsx).
 
-## Required outcome
+## Final deliverable after approval
 
 Return one `.xlsx` workbook containing, in this order: previous-period source data, current-period source data, `数据说明`, `品牌透视表`, `品牌链接拆解`, `西柚根因证据`, and `数据展示`. Put the executive conclusion in the right-side panel of `数据展示`; create a separate `结论分析` sheet only when the user requests it or the supplied reference uses one.
 
@@ -15,15 +15,37 @@ Keep brands, category, ASINs, periods, site, company identity, keywords, price b
 
 The operating grain is `market → brand → historical parent → child ASIN`. A representative child can explain a parent only after the full brand and parent contribution has been reconciled.
 
-## Workflow
+## 默认流程 · 先审数据，逐段审稿，定稿后出表
 
-### 1. Mandatory configuration conversation — stop until answered
+下列四阶段控制执行时机，后文编号是各阶段使用的技术步骤。新报表、续做、换源重算和按旧母版制作均适用。用户当次明确指定的其他交付方式优先，仅对当次有效。
 
-For EVERY new report, first read [references/configuration.md](references/configuration.md), then present a short configuration question/dialogue. Show known settings and ask the user to confirm them and resolve material unknowns, especially company brand, core competitors, source/reference identity, category/period and decision purpose. Even when all settings are supplied, explicitly confirm the configuration before report generation. A clear confirmation of the settings in the current request counts; do not ask the same questions again on a resumed run with unchanged confirmed scope.
+### 第一阶段　采集和计算（技术步骤 1–4）
 
-Announce that this skill requires configuration confirmation. Before the reply, only inspect headers/reference identity to prepare questions or work on independently authorized skill maintenance/tests. Do not start bulk evidence calls, calculate or generate the user's report. Empty arrays are NOT permission to omit company/core analysis. The user may explicitly choose `无自有品牌` or `由数据选择竞品`; record that choice. If unavailable information affects only budget/inventory advice, record the limitation and omit that advice after the user confirms proceeding. Do not substitute defaults for unanswered choices.
+先读取 [配置规则](references/configuration.md)，复用同一业务已确认的设置与有效缓存。只追问影响取数的关键歧义。自动抓取或读入本期、上期、去年同期，先算可比的环比和同比。此时只准备数据底稿，品牌归因、策略写作和成品排版留到后续阶段。
 
-Save the actual answer and scope in `meta.configuration`; run `node validate_report_job.mjs --job <job.json> --stage configuration` before substantive report work. If scope or reference changes, reconfirm affected settings. Do not manufacture a confirmation to satisfy the script.
+### 第二阶段　用户审数据
+
+在对话里直接展示可核对的表格，市场合计在前，品牌明细随后。默认列为「指标或品牌｜上期｜去年同期｜本期｜环比｜同比」。列明日期、覆盖和统计单位，至少覆盖可取得的销量、销售额、链接数、均价、份额及重点品牌。份额变化用百分点。不可比处标原因，缺数保留空缺，滚动订单与自然月销量分开。明细多时分组展示，重点列明可疑 ASIN、原值、拟处理方法和对总量的影响。
+
+**在这里停下，等用户审数。** 有纠正就保留原始值，重算受影响的量额、分母、排名、份额和两种增幅，给出调整前后差异及修订表。用户明确认可这一版数据后才进入第三阶段。仅提出修改、询问原因或未回复都不算认可。核准数据时一并记录已解决的业务配置。
+
+### 第三阶段　在对话中逐板块分析（技术步骤 5–8）
+
+按用户指定顺序或最终母版，每次只提交一个板块。默认顺序为市场格局、头部品牌、飙升品牌、核心竞品、新进与退出、自有品牌、下月策略。按本期证据选择适用板块。每次针对当前板块补查证据，复用前面已查内容，直接写出准备入表的中文正文，展示配图或证据位置。环比、同比在同一板块解释，讲清谁贡献变化、具体动作、时间和业务含义，保留足以改变判断的反证。
+
+**每个板块写完即停。** 用户修改后只重呈该板块，获认可或明确要求进入下一板块再继续。用户直接给出的定稿按原文保存，保留强调、图文顺序和原图。品牌拆解改变市场判断时，标出修改处单独复审市场总结。若新证据影响数据，退回第二阶段，随后只重审受影响板块。
+
+### 第四阶段　确认完整稿，再生成 Excel（技术步骤 9）
+
+把各板块最新核准原文和配图顺序合并，在对话展示完整稿，等用户明确确认这份最终稿或要求按这份稿出表。用户已经针对该完整稿授权出表时直接执行。单个板块通过、任务开始时要求制作市调、脚本校验通过均不代表整稿获准。此阶段之前默认只在对话审阅，不生成中间 Excel。
+
+在本批底稿记录当前阶段、三期来源与数据版本、用户实际反馈、各板块核准稿及证据和图片对应关系、待审项、最终确认所对应的版本。中断后从首个待审项继续。内容或数据变化使旧的整稿确认失效，纯排版修复可直接复测。将确认稿作为唯一入表文案，逐段写入 narrative，禁止另写摘要替代。成品按用户母版与格式规范制作，导出后逐段比对正文和图片、复算关键数据，再交付。
+
+## Technical steps
+
+### 1. Resolve scope
+
+Read [references/configuration.md](references/configuration.md). Save actual user decisions in `meta.configuration`. Validate the confirmed scope with `node validate_report_job.mjs --job <job.json> --stage configuration` before section analysis. Unresolved budget or inventory limits the advice that can be given. Never manufacture confirmation.
 
 ### 2. Inspect and map
 
@@ -63,13 +85,13 @@ This is a completion gate, not an optional embellishment. If the tools are avail
 
 ### 7. Synthesize, then edit for business decisions
 
-Read [references/conclusion-writing.md](references/conclusion-writing.md) and [references/workbook-format.md](references/workbook-format.md). Draft a provisional market summary after calculation. Complete all brand and parent analysis, then rewrite the market summary from the combined evidence. Do not freeze the market explanation before detailed analysis is finished.
+Read [references/conclusion-writing.md](references/conclusion-writing.md) and [references/workbook-format.md](references/workbook-format.md). Draft the market section only after data approval. If subsequent brand evidence changes the judgment, show the revised paragraph for approval before compiling the manuscript.
 
-Before drafting, identify the decision each material finding can change. After drafting, perform the substantive review in [references/conclusion-review.md](references/conclusion-review.md). A required section with numbers and evidence IDs is not necessarily an explained conclusion. Repair missing synthesis separately from missing evidence; do not make the language more certain to hide an unresolved cause.
+Use the synthesis workflow in [references/conclusion-synthesis.md](references/conclusion-synthesis.md) before drafting. Identify the reader's decision, the governing finding, its supporting reasons and the strongest counterevidence. Organize across observations without losing brand, historical-parent, child, period or unit. After drafting, perform the substantive review in [references/conclusion-review.md](references/conclusion-review.md). Numbers and evidence IDs do not by themselves constitute an explained conclusion.
 
-For every priority brand, write an internal brand-to-parent brief first: brand net and gross movement, ranked positive/negative parent contributions, selected-parent gross coverage, then an ordered parent review of page/variation, price, promotion, natural/paid traffic by child, ad lanes, decisive keywords with paid/natural position changes, BSR/orders and alternative explanations. Use `observed`, `unchanged with comparable evidence`, `unavailable`, or `not material` for each dimension; no blank dimension may silently become a causal claim. The main prose should retain only the dimensions that explain movement or change an operating decision. End each brand with a synthesis of the most likely mechanism and its evidence boundary. The sequence is brand → material parents → operating signals → synthesis, not a collection of link-sales deltas.
+For every priority brand, reconcile net/gross movement, ranked parent contributions and coverage, then review price/promotion, page/variation, child traffic, ad lanes, keywords and BSR/orders internally. Record dimensions as `observed`, `unchanged with comparable evidence`, `unavailable`, or `not material`. Alongside this evidence inventory, write the actual interpretation: question → scoped judgment → discriminating evidence → strongest alternative → business consequence. A list of tools called is not this brief. In the main prose lead with the judgment; use parent contributions and operating signals to explain it. The analytical drill-down order does not prescribe the reader-facing sentence order.
 
-After factual review, perform a separate Chinese editorial pass: lead with positive findings, remove repetitive “不能 / 而不是 / 不等于” contrast formulas and process commentary, and retain one specific local uncertainty when it changes the decision. Preserve every number, date, keyword and legitimate caution. The goal is direct, readable analysis, not mechanical deletion of all negation.
+Separate supported descriptions/contributions, supported explanations, testable hypotheses and unknowns. Whole-report incompleteness does not erase useful local findings. Missing dates, missing historical membership and missing conversion data limit different claims; explain the affected scope rather than dissolving every judgment. After factual review, edit Chinese for judgment-first paragraphs and specific business meaning. Keep decisive numbers, dates, terms and caveats; move audit-only detail to supporting sheets. Remove repeated process commentary without increasing certainty.
 
 Create the machine-checked `analysis.decision_review` described in [references/decision-review-contract.md](references/decision-review-contract.md). Re-read the underlying response lists and sibling membership for every priority keyword-gap claim; summaries alone can omit counterevidence. `validateFiles` now requires this review even for incomplete reports. Incomplete is a disclosure, not a bypass for unsupported operating advice.
 
@@ -81,11 +103,11 @@ Use a brand-level lead followed by separate material-parent paragraphs, with mor
 
 Strategies retain action, target, timing, reason, trigger, risk and success metric in structured fields, but the main panel uses an authored `narrative` explaining the operating choice naturally. Put research tasks in `research_followups`, not in place of operating strategies. Tie competitor tactics to an observed company gap. Without margin/inventory evidence, offer conditional tests, not invented budgets or profit-safe prices. Seasonal tactics require category-level demand evidence.
 
-Order actions by business priority and dependencies. The company section must conclude what to expand, repair, maintain or defer where supported; the strategy section converts that choice into a sequence with a continue/stop condition. Missing budget data limits amounts, not the ability to prioritize. Do not force every report into the same set of actions or seasonal calendar.
+Order actions by business priority and dependencies. Distinguish which parent merits attention from which intervention is supported: a large loss can establish priority without identifying price or advertising as the cause. When alternatives remain, specify observable conditions selecting a single intervention, or give no intervention if none is supported. The company section explains the trade-off; strategies name target, change, conditions and continue/stop evidence. Missing budget data limits amounts, not every priority judgment. Do not force each paragraph to recommend an action or impose a fixed action count or measurement period.
 
 No sample presence or missing self-ASIN is not evidence to stop, defer, maintain or reduce actual campaigns. Ask for the missing identifier once and continue independent market findings; use `not_applicable` to mean 'this report makes no company-specific operating recommendation', not 'the company has no business'. Never require a fixed number of strategies or observation weeks; choose interventions and measurement windows from the actual decision and available baseline.
 
-### 9. Build and verify
+### 9. Build and verify the approved manuscript
 
 Use the Spreadsheets skill and `@oai/artifact-tool`. Resolve the bundled runtime with the workspace dependency loader. Copy this skill's scripts and the selected reference workbook into a writable task work directory, create that directory's `node_modules` junction to the loader-provided package directory, convert the inspected data into the job schema in [references/input-contract.md](references/input-contract.md), and run:
 

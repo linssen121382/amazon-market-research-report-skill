@@ -17,6 +17,14 @@
 
 Never let a Top-N display range become the share denominator. Reconcile included rows to brand totals and brand totals to market totals.
 
+### User-requested alternative market totals
+
+When the user requests excluding named brands/entities from aggregate market analysis, retain the original source and corrected full-sample calculation. Add a labeled subset total using the same normalized exclusion set and metric definition in the previous, current and YoY periods. Derive it from included analysis sales, after existing correction/deduplication rules, not from raw duplicated estimates. Document excluded entities, period totals and formulas.
+
+Show subset daily totals, absolute change and percentage change; use actual period-day rules. YoY requires an available comparable baseline. Keep the original aggregate visible unless removal was requested. Use formula links to auditable source/brand totals so input changes propagate.
+
+If the user selects the subset as the market-summary basis, rewrite the market lead and contributor explanation using that subset. Excluded-brand movement is not a contributor to the subset. Shares/concentration must either be recalculated on the same subset or explicitly labeled full-sample measures. Adding a subset total does not silently change all brand-table denominators, remove source rows or delete the excluded brand's separately useful analysis. Scope any broader change to the user's request.
+
 ## Required drill-down sequence
 
 For every material brand movement, work in this order:
@@ -94,7 +102,7 @@ For example, falling Top2 with flat/rising Top10 means share moved into upper-wa
 - Use the order: market → head brands → growth brands → core competitor → entrants/exits → company brand → strategy.
 - Start each section with the judgment; preserve the decisive contribution, dated action and response evidence needed to explain it.
 - Use a brand lead and separate material-parent paragraphs; give core competitors sufficient depth. Follow `conclusion-writing.md`, not a fixed per-section length cap.
-- For a brand, write parent contributions before child activity.
+- Reconcile parent contributions before child activity internally; in the narrative, lead with the scoped judgment and use those contributions to explain it.
 - Append the current subcategory/parent BSR after a parent ASIN when available.
 - For entrants, state product type/material and distinguish true launch, mature listing crossing the sample line, and temporary rank fluctuation.
 - For advertising, name type/position, keyword, timing, and whether natural traffic or orders followed.

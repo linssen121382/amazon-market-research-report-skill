@@ -2,7 +2,8 @@
 
 ## Source and scope
 
-- A configuration dialogue occurred and the actual answer is saved; company mode, competitors, purpose, source and reference are confirmed. No unanswered empty array was treated as a choice.
+- 核对已确认业务范围、当期审数版本、各板块核准文本和整稿确认记录。若有用户明确变更流程的指示，按该指示验收。
+- 按最新确认稿逐段回读导出文件，核对核心数字、同比环比方向、标题、图文顺序、图片数和锚点。正文被缩写、旧稿回流、缺图或遮挡时修复并复测。
 
 - All files and relevant sheets inspected.
 - Original source values preserved.
@@ -52,7 +53,12 @@
 - Company findings close with a supported priority judgment; strategy order expresses dependencies and continue/stop conditions, not only repeated small tests.
 - Other material brands and entrant routes are either explained or locally marked unresolved, not hidden by a deep core section.
 - Every colored surge or entrant has a matching priority-registry row and named growth/entrant conclusion; highlighted growth brands with retained Xiyou evidence cite and interpret it rather than stopping at source sales and BSR.
-- For each priority brand, selected historical parents cover at least 70% of gross movement; the prose starts with brand contribution, moves through the decisive parent operations and ends with a brand synthesis.
+- For each priority brand, selected historical parents cover at least 70% of gross movement. The prose leads with a scoped judgment, uses decisive parent contributions/operations to explain it, and gives the business meaning and material boundary.
+- Governing judgment and supporting reasons form an argument rather than a sequence of source summaries. Headings/first sentences communicate the main findings when read alone.
+- A target's priority and its proposed intervention are separately justified. Missing economics limits amounts and profitability claims; missing causal discrimination limits intervention choice, not every supported description.
+- Whole-window means were not used as evidence of promotion-stage response; decisive daily timelines were checked when available.
+- User-requested subset totals apply exclusions consistently across periods after existing data corrections. The summary uses the selected basis; contributions and concentration/share labels do not mix populations.
+- Reading review records what can actually be understood and whether the reviewer was the author or independent; a ready label is not a reader test.
 - Read the executive panel once in isolation and remove repetitive “不能 / 不是 / 而不是” contrast scaffolds while keeping specific material uncertainty.
 - Executive text avoids evidence dumps and repeated correction/mapping language.
 - Strategies specify action, target, scope, timing, trigger, risk, and success metric.

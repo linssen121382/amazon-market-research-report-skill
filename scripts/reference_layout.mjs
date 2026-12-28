@@ -7,7 +7,7 @@ export async function formatAt(wb,cell) {
   const r = await wb.inspect({kind:'computedStyle',sheetId:'数据展示',range:cell,maxChars:5000});
   const s = r.ndjson.split(/\r?\n/).map(x=>JSON.parse(x)).find(x=>x.kind==='computedStyle')?.style;
   if (!s) throw new Error(`母版样式缺失：${cell}`);
-  const result = {font:{size:s.font?.fontSize||10,typeface:s.font?.typeface||'宋体',bold:Boolean(s.font?.bold)},wrapText:Boolean(s.wrapText)};
+  const result = {font:{size:s.font?.fontSize||10,name:s.font?.typeface||'宋体',bold:Boolean(s.font?.bold)},wrapText:Boolean(s.wrapText)};
   const fill=hex(s.fill?.color),color=hex(s.font?.fill?.color);
   if(fill)result.fill=fill;if(color)result.font.color=color;
   for(const k of ['horizontalAlignment','verticalAlignment'])if(s[k])result[k]=s[k];
@@ -42,13 +42,12 @@ export function applyReferenceProfile(sheet,p,{first,last,totalRow,endRow,layout
   for(let i=0;i<32;i++)sheet.getRange(`${col(i+1)}1:${col(i+1)}${endRow}`).format.columnWidth=p.widths[i];
   for(const [r,height] of Object.entries(p.heights))sheet.getRange(`A${r}:AF${r}`).format.rowHeight=height;
   // Preserve source-template body typography without overwriting conditional fills/numeric formats.
-  sheet.getRange(`A${first}:Y${last}`).format.font={size:p.formats.data.font.size,typeface:p.formats.data.font.typeface};
-  sheet.getRange(`Z2:Z${endRow}`).clear({applyTo:'all'});
+  sheet.getRange(`A${first}:Y${last}`).format.font={size:p.formats.data.font.size,name:p.formats.data.font.name};
   const roleKeys={'公司品牌':'company','竞品品牌':'competitor','飙升品牌':'surge','新进品牌':'entrant'};
-  let legendRow=8;
+  let legendRow=2;
   for(const [role,key] of Object.entries(roleKeys)) {
     sheet.getRange(`Z${legendRow}`).values=[[role]];sheet.getRange(`Z${legendRow}`).format=p.formats[key];legendRow++;
-    for(const [items,brandCol] of [[prev,'B'],[curr,'K']])items.forEach((r,i)=>{const actual=roleMap.get(r.brand)||(!r.previous&&r.current?'新进品牌':r.previous&&r.current/r.previous>=1.3?'飙升品牌':'');if(actual===role)sheet.getRange(`${brandCol}${first+i}`).format.fill=p.formats[key].fill;});
+    for(const [items,brandCol] of [[prev,'B'],[curr,'K']])items.forEach((r,i)=>{const actual=roleMap.get(r.brand)||'';if(actual===role)sheet.getRange(`${brandCol}${first+i}`).format.fill=p.formats[key].fill;});
   }
   for(const block of layout){
     sheet.getRange(block.header).format=p.formats[block.key==='strategies'?'strategy':'section'];

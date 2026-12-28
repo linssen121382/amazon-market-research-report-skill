@@ -13,6 +13,8 @@ Read after drafting and before workbook generation. Review the actual prose agai
 | Company choice | The company synthesis tells the operator which supported opportunity/gap takes precedence and why. | Many parent paragraphs with no final resource/prioritization judgment. |
 | Strategy | An operating change follows from a finding, names a target, has a sequence and a continue/stop condition. | Research-only tasks, identical '小范围测试' recommendations, or exact budgets without inputs. |
 | Executive readability | Business findings lead; decisive numbers and uncertainty are retained; production notes remain outside the main panel. | Evidence dumps, repetitive negative caveats, or removing caveats to imitate the reference's confidence. |
+| Argument synthesis | The governing judgment is supported by distinct reasons; cross-brand patterns preserve grain and counterevidence. | A sequence of brand/ASIN summaries with a generic conclusion added at the end. |
+| Selected market basis | Summary totals, contributors and shares use the user-selected population, with original/subset labels visible. | Explaining an excluded-brand subset with the excluded brand's decline, or mixing denominators. |
 
 ## Record and repair
 
@@ -24,6 +26,10 @@ Keep a compact internal `conclusion-review.md` in the task work directory (not i
 4. Reread the executive summary and ordered strategy together. Each recommended action must trace to a finding; every high-priority gap should either lead to an action or have a defensible reason for deferral.
 
 5. Run the decision contract in `decision-review-contract.md`, then check that prose agrees with it. Specifically try to disprove the highest-priority recommendation using other returned children/terms and competing priorities. Report source-only coverage separately from full mechanism coverage, even in incomplete reports. 'No company configured' and 'confirmed company absent from a sample' are different cases; neither permits invented operating performance.
+
+6. Read headings and first sentences alone, then the complete paragraphs. Record the actual market finding, company priority, decisive support and unresolved question a reader can extract. If the text only communicates changes in metrics, revise the synthesis before declaring it ready. State whether this was author self-review or a separate reader/model pass; do not equate either with a proven operating outcome.
+
+7. Check that intervention choice has its own rationale. The largest loss can determine which parent to examine first without proving a price or ad remedy. Conditional branches should select one observable change from actual symptoms, not become a list of simultaneous tests. Window averages cannot establish promotion-stage effects without dated observations.
 
 ## Regression cases
 
