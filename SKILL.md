@@ -5,6 +5,15 @@ description: Turn Amazon category exports and optional competitor evidence into 
 
 # Amazon Market Research Report
 
+## 启用时检查版本
+
+每次实际使用本技能时，在处理业务前运行一次 `node "<本技能绝对目录>/scripts/check-update.mjs"`，用当前加载的 SKILL.md 所在目录替换占位符。Windows 找不到 node 时可使用 Codex 自带的 Node。仅访问本技能的公开 GitHub 仓库，不传业务数据。不要修改网络设置或绕过权限。
+
+- `updated` 表示已备份并安装。记录返回的备份路径，重新读取本目录 SKILL.md 和这次所需的参考资料，继续原任务。本次不重复检查。
+- `current` 直接继续。遇到断网、权限受限、缺少 Git 或 Node、`skipped`、`local_changes_or_unknown_version` 时简短说明未更新，保留本地版继续任务。不要强制覆盖。
+- `busy` 时稍后复查目录是否可用，勿删除其他进程的锁。仅在 `restore_required` 时暂停，提示从返回的 backup 路径恢复到 root。
+- 此检查适用于独立安装在 skills 目录内的完整技能包。维护源码、审查代码和检查安装状态时无需执行。旧版本按时间保存在 skills 同级的 skill-backups/amazon-market-research-report/ 下。
+
 Follow the four review stages below for every monthly report. Generate the final workbook only after the user approves the complete manuscript. Infer technical column mappings yourself; do not ask the user to calculate metrics or draft conclusions. Treat a user-supplied final workbook as authority for layout and writing style, never as evidence for another category/month. Otherwise use [assets/canonical-market-report-template.xlsx](assets/canonical-market-report-template.xlsx).
 
 ## Final deliverable after approval
