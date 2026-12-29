@@ -1,5 +1,7 @@
 # 对话展示前与导出前分别验收
 
+新月报先说明两版差别再选。以下细则按精细版列示，灵活版按[双版本执行规则](report-modes.md)调整。
+
 工作底稿沿用 schema_version 3。Agent 以确认数据整理 job，旧任务重新检查，不能把旧摘要改名为整稿。先读 evidence-gap-review.md 的 job.gaps 约定。缺少可比历史、单期定性分析或只查榜单时，人工复核适用项，不伪造双期 job。
 
 - priority_brands 的 conclusion_section 用 market_summary、head_brands、growth_brands、core_competitors、entrants 或 company_brand。每个重点品牌在归属节独立写一条 subject 等于标准品牌名的记录。正文第一行写品牌名和判断，下方每个 selected_parents 分别换行写真实父 ASIN 与量化贡献。仅次要非重点品牌可合写。不要为过检查虚构数字或删重点品牌。

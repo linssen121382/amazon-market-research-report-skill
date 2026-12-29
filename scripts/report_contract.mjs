@@ -6,6 +6,11 @@ const present = x => typeof x === 'string' && x.trim().length > 0;
 const included = r => r.included !== false && String(r.included).toLowerCase() !== 'false';
 const unique = xs => [...new Set(xs)];
 const need = (ok, message) => { if (!ok) throw new Error(message); };
+export function flexibleMode(meta){
+  const mode=meta.report_mode===undefined?'strict':meta.report_mode;
+  need(['strict','flexible'].includes(mode),'请选择精细版 strict 或灵活版 flexible');
+  return mode==='flexible';
+}
 export const sectionKeys = ['market_summary','head_brands','growth_brands','core_competitors','entrants','company_brand'];
 export const scopeKeys = ['site','market','previous_period','current_period','company_brands','core_competitors','source_paths','reference_workbook_path'];
 
@@ -62,6 +67,9 @@ export function validateJob(job, {stage='build'} = {}) {
   validateConfiguration(job);
   if (stage === 'configuration') return {stage};
   const m = job.meta, a = job.analysis || {};
+  const flex=flexibleMode(m);
+  const quality=(ok,msg)=>{if(!ok&&flex)console.warn('质量提醒 '+msg);else need(ok,msg)};
+  if(flex)for(const key of sectionKeys)if(key!=='market_summary'&&a[key]===undefined)a[key]=[];
   need(m.schema_version === 3, '任务需迁移到schema_version=3，不允许旧任务绕过新增检查。');
   const parents = parentTotals(job);
   need(parents.length > 0, '任务没有可用源数据。');
@@ -73,7 +81,7 @@ export function validateJob(job, {stage='build'} = {}) {
     need(selected.has(p.brand), `重点品牌未进入 selected_brands：${p.brand}`);
     need(Array.isArray(p.selected_parents) && p.selected_parents.length > 0, `重点品牌缺少父体贡献清单：${p.brand}`);
     const coverage = coverageFor(parents,p.brand,p.selected_parents);
-    need(coverage.ratio >= 0.7-1e-9, `重点品牌${p.brand}选中父体只覆盖${(coverage.ratio*100).toFixed(1)}%毛变动，低于70%。`);
+    quality(coverage.ratio >= 0.7-1e-9, `重点品牌${p.brand}选中父体只覆盖${(coverage.ratio*100).toFixed(1)}%毛变动，低于70%。`);
   }
   for (const r of job.brand_roles || []) {
     const p = priority.find(x=>x.brand===r.brand);
@@ -81,9 +89,9 @@ export function validateJob(job, {stage='build'} = {}) {
     const section = r.role==='飙升品牌'?'growth_brands':r.role==='新进品牌'?'entrants':r.role==='竞品品牌'?'core_competitors':r.role==='公司品牌'?'company_brand':null;
     if (section) need((a[section]||[]).some(x=>x.subject===r.brand || x.covered_brands?.includes(r.brand)), `展示标注${r.role}未进入${section}结论：${r.brand}`);
   }
-  for (const key of sectionKeys) need(Array.isArray(a[key]) && a[key].length > 0, `结论缺少${key}：不适用也须明确说明。`);
+  for (const key of sectionKeys) need(Array.isArray(a[key]) && (a[key].length > 0 || (flex && key!=='market_summary')), `结论缺少${key}：不适用也须明确说明。`);
   for (const [key,brands] of [['company_brand',m.company_brands],['core_competitors',m.core_competitors]]) {
-    for (const brand of brands) need(a[key].some(x=>x.subject === brand), `结论${key}遗漏已确认品牌：${brand}`);
+    for (const brand of brands) need(a[key].some(x=>x.subject === brand || (flex&&Array.isArray(x.covered_brands)&&x.covered_brands.includes(brand))), `结论${key}遗漏已确认品牌：${brand}`);
   }
   const root = job.root_cause_evidence || [], ids = new Set(root.map(x=>x.id));
   need(ids.size === root.length && root.every(x=>present(x.id)), '证据ID必须非空且唯一。');

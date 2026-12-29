@@ -1,5 +1,7 @@
 # Priority brand registry and conclusion coverage
 
+新月报先说明两版差别再选。以下细则按精细版列示，灵活版按[双版本执行规则](report-modes.md)调整。
+
 Build the registry from reconciled brand and historical-parent data before writing or coloring. Use one row per chosen brand: `{brand, display_role, conclusion_section, reason, current_daily_sales, daily_sales_delta, share_delta, data_quality, selected_parents, gross_parent_coverage}`. `display_role` is one of `公司品牌`, `竞品品牌`, `飙升品牌`, `新进品牌`, or empty. `conclusion_section` is the section responsible for explaining the brand; core/company brands may also be mentioned in growth when their movement matters.
 
 Selection is comparative within the category, not a universal 30% rule. Start with absolute contribution to market gain/loss, current scale, share movement, confirmed core/company brands and genuine entrants/exits. For a potential surge, check both relative and absolute gain, prior base, whether gain survives source correction or estimation sensitivity, and whether continuous parents explain it. Minor real growers may receive a grouped sentence without a display highlight. An estimate-driven surge may be highlighted only if the label and conclusion visibly state the estimation basis.
