@@ -5,6 +5,10 @@ description: Collect Amazon Best Sellers rankings via independent US public page
 
 # Amazon Market Research Report
 
+## 父体流量口径（强制）
+
+涉及品牌归因、流量、价格或广告时先执行 [父体流量核验](references/parent-traffic.md)。所有流量判断先查父体全变体三期同窗数据，再用子体解释差异。单子体不得代表父体或品牌。本规则优先于旧示例。
+
 ## 固定母表版式（交付必检）
 
 此规则适用于后续所有正式市调 Excel，优先于旧模板、旧生成器及分段合并示例。仅用户本次明确指定其他版式时变更。沿用已确认的 2026 年 12 月拳击裤母表版布局，不携带历史业务数据。

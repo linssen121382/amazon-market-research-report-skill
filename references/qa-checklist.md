@@ -84,3 +84,6 @@
 - No blank default sheet or overlapping object remains.
 
 - 强制执行 scripts/validate_brand_layout.py。左侧 A:Z 品牌对比，AA7:AF末行仅一块可编辑合并正文，AG 起辅助截图。逐条核对正文及截图与修订后的数据一致。
+
+
+强制执行 [父体流量核验](parent-traffic.md)。逐项核实父体ID、全变体覆盖、日期、拆并、父子方向及结论图文一致性。禁止以单子体推断父体流量。

@@ -58,3 +58,6 @@ Keep current snapshots separately dated. Never substitute current rank, first/la
 - More observed campaigns do not prove higher spend; separate campaign count, traffic amount, placement, and timing.
 - No detected page change means `未发现`, not `确认无变化`.
 - When source sales conflict with BSR, orders, and traffic, disclose the conflict instead of forcing a cause.
+
+
+强制执行 [父体流量核验](parent-traffic.md)。逐项核实父体ID、全变体覆盖、日期、拆并、父子方向及结论图文一致性。禁止以单子体推断父体流量。

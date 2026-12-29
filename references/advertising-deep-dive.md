@@ -38,3 +38,6 @@ Strategies should specify supported target parent/child, actual terms or product
 In the internal conclusion review, record for each priority case: child/parent scope, aligned windows, investigated ad lanes, ad-change call or documented unavailability, keyword-list coverage, decisive-term rank/traffic histories, post-response evidence and remaining gap, with call/evidence IDs. 'Queried traffic + price' alone is insufficient to mark deep advertising analysis complete. Existing schema validation does not automatically enforce this semantic review.
 
 Batch independent read queries when supported and keep bounded concurrency. Respect user limits and returned credits/rate-limit information. Stop expanding once the priority questions are answered with adequate coverage; do not enumerate every term for every Top100 ASIN. For transient failures use a bounded retry, and for insufficient credits/permissions state the gap rather than retrying indefinitely. After narrowing or exhausting in-scope alternatives, return useful supported findings with the incomplete status and a specific missing-evidence list.
+
+
+强制执行 [父体流量核验](parent-traffic.md)。逐项核实父体ID、全变体覆盖、日期、拆并、父子方向及结论图文一致性。禁止以单子体推断父体流量。
