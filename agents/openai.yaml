@@ -1,6 +1,6 @@
 interface:
   display_name: "亚马逊市调报告生成"
-  short_description: "先审环比同比数据，在对话中逐板块审稿，整稿确认后按母版生成 Excel"
-  default_prompt: "用 $amazon-market-research-report 先采集三期数据，在对话中给我审查环比和同比。数据确认后逐板块分析，每段等我审阅。完整稿经我确认后，按指定格式生成 Excel。"
+  short_description: "西柚补数并集中核对缺口，审数后一次给全结论，定稿后出表"
+  default_prompt: "用 $amazon-market-research-report 逐期取榜，用西柚补全父体销量和销售额，把剩余缺口列给我补录，并审查环比和同比。数据确认后一次给出完整结论。完整稿经我确认后，按指定格式生成 Excel。"
 policy:
   allow_implicit_invocation: true

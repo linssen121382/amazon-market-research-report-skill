@@ -26,11 +26,13 @@ Keep brands, category, ASINs, periods, site, company identity, keywords, price b
 
 The operating grain is `market → brand → historical parent → child ASIN`. A representative child can explain a parent only after the full brand and parent contribution has been reconciled.
 
-## 默认流程 · 先审数据，逐段审稿，定稿后出表
+## 默认流程 · 先核对缺口与数据，一次给全结论，定稿后出表
 
 下列四阶段控制执行时机，后文编号是各阶段使用的技术步骤。新报表、续做、换源重算和按旧母版制作均适用。用户当次明确指定的其他交付方式优先，仅对当次有效。
 
 ### 第一阶段　采集和计算（技术步骤 1–4）
+
+默认按[榜单与父体量额采集](references/bsr-parent-sales.md)执行。用各期独立 BSR 快照确定在榜链接，优先复用合格的亚马逊实抓记录或历史原表，已有合格榜单无需安装插件，接西柚 MCP 核对父子关系并拉取商品组销量与销售额。先出审数结果。用户要看源表时，可在定稿前交付可编辑的原始明细。
 
 先读取 [配置规则](references/configuration.md)，复用同一业务已确认的设置与有效缓存。只追问影响取数的关键歧义。自动抓取或读入本期、上期、去年同期，先算可比的环比和同比。此时只准备数据底稿，品牌归因、策略写作和成品排版留到后续阶段。
 
@@ -38,19 +40,21 @@ The operating grain is `market → brand → historical parent → child ASIN`. 
 
 在对话里直接展示可核对的表格，市场合计在前，品牌明细随后。默认列为「指标或品牌｜上期｜去年同期｜本期｜环比｜同比」。列明日期、覆盖和统计单位，至少覆盖可取得的销量、销售额、链接数、均价、份额及重点品牌。份额变化用百分点。不可比处标原因，缺数保留空缺，滚动订单与自然月销量分开。明细多时分组展示，重点列明可疑 ASIN、原值、拟处理方法和对总量的影响。
 
+审数时一并交付[西柚缺口补录清单](references/bsr-parent-sales.md)。先自动补查，再逐条列出仍需用户提供或裁决的项，直接请用户补录、提供源表或明确同意按已匹配范围继续。不能只报缺几条。补数后合并、去重并重算，回显修订结果。没有缺口时不增加补录步骤。
+
 **在这里停下，等用户审数。** 有纠正就保留原始值，重算受影响的量额、分母、排名、份额和两种增幅，给出调整前后差异及修订表。用户明确认可这一版数据后才进入第三阶段。仅提出修改、询问原因或未回复都不算认可。核准数据时一并记录已解决的业务配置。
 
-### 第三阶段　在对话中逐板块分析（技术步骤 5–8）
+### 第三阶段　一次性交付全部结论（技术步骤 5–8）
 
-按用户指定顺序或最终母版，每次只提交一个板块。默认顺序为市场格局、头部品牌、飙升品牌、核心竞品、新进与退出、自有品牌、下月策略。按本期证据选择适用板块。每次针对当前板块补查证据，复用前面已查内容，直接写出准备入表的中文正文，展示配图或证据位置。环比、同比在同一板块解释，讲清谁贡献变化、具体动作、时间和业务含义，保留足以改变判断的反证。
+审数通过后，在同一轮完成所有适用板块的证据核查、撰写和交叉复核，一次展示可直接入表的完整结论，保留分节标题和分析深度。默认顺序为市场格局、头部品牌、飙升品牌、核心竞品、新进与退出、自有品牌、下月策略。按本期证据选择适用板块。按需补查各板块证据，复用前面已查内容，直接写出准备入表的中文正文，展示配图或证据位置。环比、同比在同一板块解释，讲清谁贡献变化、具体动作、时间和业务含义，保留足以改变判断的反证。
 
-**每个板块写完即停。** 用户修改后只重呈该板块，获认可或明确要求进入下一板块再继续。用户直接给出的定稿按原文保存，保留强调、图文顺序和原图。品牌拆解改变市场判断时，标出修改处单独复审市场总结。若新证据影响数据，退回第二阶段，随后只重审受影响板块。
+不逐节暂停或逐品牌索要批准。内部先核对品牌拆解与市场总判断是否一致，完整稿中列出重要反证和未决限制。用户修订后同步更新相关段落及总判断，直接呈现修订整稿。保留用户定稿原文、强调、图文顺序和原图。若新证据改变审定数据，先回到第二阶段重审变更数据。
 
 ### 第四阶段　确认完整稿，再生成 Excel（技术步骤 9）
 
-把各板块最新核准原文和配图顺序合并，在对话展示完整稿，等用户明确确认这份最终稿或要求按这份稿出表。用户已经针对该完整稿授权出表时直接执行。单个板块通过、任务开始时要求制作市调、脚本校验通过均不代表整稿获准。此阶段之前默认只在对话审阅，不生成中间 Excel。
+第三阶段交付的整稿只需一次确认，无需再拼稿或重复展示。用户明确确认该版或要求按该版出表后生成 Excel。开始任务时要求做市调或脚本校验通过均不代表定稿。定稿前可交付审数和补录底稿。
 
-在本批底稿记录当前阶段、三期来源与数据版本、用户实际反馈、各板块核准稿及证据和图片对应关系、待审项、最终确认所对应的版本。中断后从首个待审项继续。内容或数据变化使旧的整稿确认失效，纯排版修复可直接复测。将确认稿作为唯一入表文案，逐段写入 narrative，禁止另写摘要替代。成品按用户母版与格式规范制作，导出后逐段比对正文和图片、复算关键数据，再交付。
+在本批底稿记录当前阶段、三期来源与数据版本、用户实际反馈、完整结论稿及证据和图片对应关系、待审项、最终确认所对应的版本。中断后恢复最近已确认的数据和整稿版本。内容或数据变化使旧的整稿确认失效，纯排版修复可直接复测。将确认稿作为唯一入表文案，逐段写入 narrative，禁止另写摘要替代。成品按用户母版与格式规范制作，导出后逐段比对正文和图片、复算关键数据，再交付。
 
 ## Technical steps
 
@@ -96,7 +100,7 @@ This is a completion gate, not an optional embellishment. If the tools are avail
 
 ### 7. Synthesize, then edit for business decisions
 
-Read [references/conclusion-writing.md](references/conclusion-writing.md) and [references/workbook-format.md](references/workbook-format.md). Draft the market section only after data approval. If subsequent brand evidence changes the judgment, show the revised paragraph for approval before compiling the manuscript.
+Read [references/conclusion-writing.md](references/conclusion-writing.md) and [references/workbook-format.md](references/workbook-format.md). Draft the market section only after data approval. Reconcile all brand findings internally before presenting one complete manuscript for approval.
 
 Use the synthesis workflow in [references/conclusion-synthesis.md](references/conclusion-synthesis.md) before drafting. Identify the reader's decision, the governing finding, its supporting reasons and the strongest counterevidence. Organize across observations without losing brand, historical-parent, child, period or unit. After drafting, perform the substantive review in [references/conclusion-review.md](references/conclusion-review.md). Numbers and evidence IDs do not by themselves constitute an explained conclusion.
 
