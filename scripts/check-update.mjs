@@ -57,7 +57,20 @@ function run(){
     const remember=()=>{try{fs.writeFileSync(state,JSON.stringify({head,files:latest}));}catch{}};
     if(before===latest){remember();return print('current',{head});}
     const history=git(repo,'rev-list','--first-parent','--max-count=150',head).toString().trim().split('\n');
-    const from=history.slice(1).find(id=>tree(repo,id)===before);
+    // A Windows checkout may have changed only line endings. Verify each text blob.
+    const sameText=rev=>{
+      const files=tree(repo,rev).split('\n'), installed=before.split('\n');
+      if(files.length!==installed.length)return false;
+      return files.every((line,i)=>{
+        if(line===installed[i])return true;
+        const [file,id]=line.split('\t');
+        if(file!==installed[i].split('\t')[0]||!/\.(md|yaml|mjs|js|py)$/.test(file))return false;
+        const normalize=b=>b.toString('latin1').replace(/\r\n/g,'\n');
+        return normalize(fs.readFileSync(path.join(root,file)))===normalize(git(repo,'cat-file','blob',id));
+      });
+    };
+    if(sameText(head))return print('current',{head});
+    const from=history.slice(1).find(id=>tree(repo,id)===before||sameText(id));
     if(!from)return print('local_changes_or_unknown_version',{head});
     const next=path.join(tmp,'next');
     for(const row of latest.split('\n')){

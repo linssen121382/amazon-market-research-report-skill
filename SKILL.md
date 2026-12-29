@@ -9,6 +9,12 @@ description: Collect Amazon Best Sellers rankings via independent US public page
 
 涉及品牌归因、流量、价格或广告时先执行 [父体流量核验](references/parent-traffic.md)。所有流量判断先查父体全变体三期同窗数据，再用子体解释差异。单子体不得代表父体或品牌。本规则优先于旧示例。
 
+## 月报交付入口
+
+先读[简短引导](references/interaction-guide.md)与[证据缺口](references/evidence-gap-review.md)。正常只在必要配置、审数和审稿时等待。每次结尾提供一两句可直接复制的回复。先自动补查、合并已知缺口，说清缺什么、会误判什么、补什么和可否跳过；重大缺口等真实选择，已跳过的不反复问。核对本机依赖及授权连接，缺工具说明受影响的步骤并利用现有资料。打开规则不代表用户授权产生额外费用或外发。
+
+审数通过后必须读[各节分析深度](references/analysis-depth.md)、[脱敏范文](references/writing-examples.md)和[审稿验收](references/manuscript-qa.md)。一次性审稿只减少等待次数。即使前面已有详细过程，仍交付独立可读的完整正文。禁止将“最终市场总结”或管理层摘要冒充正文。品牌独立成段，主要父体逐款说明贡献和反证，有自有与核心竞品时单列差距。按用户要求只给摘要时标为简版，不标为已审定的完整稿。
+
 ## 固定母表版式（交付必检）
 
 此规则适用于后续所有正式市调 Excel，优先于旧模板、旧生成器及分段合并示例。仅用户本次明确指定其他版式时变更。沿用已确认的 2026 年 12 月拳击裤母表版布局，不携带历史业务数据。
@@ -35,9 +41,11 @@ Follow the four review stages below for every monthly report. Generate the final
 
 ## Final deliverable after approval
 
-Return one `.xlsx` workbook containing, in this order: previous-period source data, current-period source data, `数据说明`, `品牌透视表`, `品牌链接拆解`, `西柚根因证据`, and `数据展示`. Put the executive conclusion in the right-side panel of `数据展示`; create a separate `结论分析` sheet only when the user requests it or the supplied reference uses one.
+Return one `.xlsx` workbook containing, in this order: previous-period source data, current-period source data, `数据说明`, `品牌透视表`, `品牌链接拆解`, `西柚根因证据`, and `数据展示`. Append 同比数据展示 when comparable prior-year details are supplied. Put the entire approved manuscript in the right-side panel of `数据展示`; create a separate `结论分析` sheet only when the user requests it or the supplied reference uses one.
 
 Keep brands, category, ASINs, periods, site, company identity, keywords, price bands, and seasonality dynamic. Never encode a particular market example as a permanent rule.
+
+第三阶段展示前先在工作目录运行 node scripts/validate_manuscript.mjs job.json 并进行实质审查。运行环境不可用时按同一清单手审并披露，禁止声称脚本已通过。不得让用户制作任务文件。
 
 The operating grain is `market → brand → historical parent → child ASIN`. A representative child can explain a parent only after the full brand and parent contribution has been reconciled.
 
@@ -61,7 +69,7 @@ The operating grain is `market → brand → historical parent → child ASIN`. 
 
 ### 第三阶段　一次性交付全部结论（技术步骤 5–8）
 
-审数通过后，在同一轮完成所有适用板块的证据核查、撰写和交叉复核，一次展示可直接入表的完整结论，保留分节标题和分析深度。默认顺序为市场格局、头部品牌、飙升品牌、核心竞品、新进与退出、自有品牌、下月策略。按本期证据选择适用板块。按需补查各板块证据，复用前面已查内容，直接写出准备入表的中文正文，展示配图或证据位置。环比、同比在同一板块解释，讲清谁贡献变化、具体动作、时间和业务含义，保留足以改变判断的反证。
+审数通过后，在同一轮完成所有适用板块的证据核查、撰写和交叉复核，一次展示可直接入表的完整结论，保留分节标题和分析深度。默认顺序为市场格局、头部品牌、飙升品牌、核心竞品、新进与退出、自有品牌、自有与核心竞品对比（适用时）、下月策略。按本期证据选择适用板块。按需补查各板块证据，复用前面已查内容，直接写出准备入表的中文正文，展示配图或证据位置。环比、同比在同一板块解释，讲清谁贡献变化、具体动作、时间和业务含义，保留足以改变判断的反证。
 
 不逐节暂停或逐品牌索要批准。内部先核对品牌拆解与市场总判断是否一致，完整稿中列出重要反证和未决限制。用户修订后同步更新相关段落及总判断，直接呈现修订整稿。保留用户定稿原文、强调、图文顺序和原图。若新证据改变审定数据，先回到第二阶段重审变更数据。
 
@@ -103,7 +111,7 @@ Use actual calendar days for calendar-month totals and 30 only for explicitly ro
 
 Select head brands, largest positive/negative contributors, share movers and entrants/exits dynamically; always retain confirmed core competitors and company brands in their dedicated sections. Reconcile all historical parents first. For each material brand, select parents covering at least 70% of gross movement: sum(abs(selected parent daily-sales delta)) / sum(abs(ALL parent daily-sales deltas)), not abs(brand net delta). Keep meaningful positive/negative offsets. Stable core/company brands still require their main sales parents. Save selected brands/parents and coverage; do not use call count as coverage.
 
-Create one `priority_brands` registry before assigning display colors or drafting conclusions. It is the single source for highlighted roles, `selected_brands`, evidence priority and required conclusion placement. A positive percentage by itself is insufficient for `飙升品牌`: inspect absolute daily-sales gain, current scale, share gain, sample/estimation sensitivity and parent continuity. Record the selection reason. If a brand is shown as `飙升品牌` in `数据展示`, the growth section must name it explicitly (a compact grouped paragraph is allowed for minor brands); otherwise remove that highlight before export. A brand may appear in more than one section, but a core/company role remains the display priority. See [references/priority-brand-contract.md](references/priority-brand-contract.md).
+Create one `priority_brands` registry before assigning display colors or drafting conclusions. It is the single source for highlighted roles, `selected_brands`, evidence priority and required conclusion placement. A positive percentage by itself is insufficient for `飙升品牌`: inspect absolute daily-sales gain, current scale, share gain, sample/estimation sensitivity and parent continuity. Record the selection reason. If a brand is shown as `飙升品牌` in `数据展示`, the growth section must name it explicitly (only secondary, non-highlighted brands may be grouped); otherwise remove that highlight before export. A brand may appear in more than one section, but a core/company role remains the display priority. See [references/priority-brand-contract.md](references/priority-brand-contract.md).
 
 ### 6. Enrich causes
 
@@ -125,7 +133,7 @@ Separate supported descriptions/contributions, supported explanations, testable 
 
 Create the machine-checked `analysis.decision_review` described in [references/decision-review-contract.md](references/decision-review-contract.md). Re-read the underlying response lists and sibling membership for every priority keyword-gap claim; summaries alone can omit counterevidence. `validateFiles` now requires this review even for incomplete reports. Incomplete is a disclosure, not a bypass for unsupported operating advice.
 
-Conclusion order: market movement and concentration; head-brand causes; growth brands; core competitors; entrants and true-new-vs-sample-entry status; company brand when known; then actions.
+Conclusion order: market movement and concentration; head-brand causes; growth brands; core competitors; entrants and true-new-vs-sample-entry status; company brand when known; comparable company vs competitor gaps; then actions.
 
 Use a brand-level lead followed by separate material-parent paragraphs, with more space for the core competitor. Preserve decisive dates, action sequences, child switches and counterevidence; do not force an entire multi-parent section into two numbers or one short paragraph. Save the authored text in `narrative` and its supporting `evidence_ids`; the builder must not invent or summarize conclusions. Detailed observations and research follow-ups stay in evidence sheets. Distinguish observed facts, supported mechanisms and unresolved hypotheses.
 
@@ -142,6 +150,7 @@ No sample presence or missing self-ASIN is not evidence to stop, defer, maintain
 Use the Spreadsheets skill and `@oai/artifact-tool`. Resolve the bundled runtime with the workspace dependency loader. Copy this skill's scripts and the selected reference workbook into a writable task work directory, create that directory's `node_modules` junction to the loader-provided package directory, convert the inspected data into the job schema in [references/input-contract.md](references/input-contract.md), and run:
 
 ```text
+node validate_manuscript.mjs <job.json>
 node build_market_report.mjs --job <job.json> --out <report.xlsx> --preview-dir <qa-directory>
 node validate_market_report.mjs --file <report.xlsx> --reference <reference.xlsx> --job <job.json> --preview-dir <qa-directory>
 ```

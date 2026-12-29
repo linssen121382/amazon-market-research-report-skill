@@ -54,6 +54,13 @@ def check(file,manifest=None):
     require(brand and (color(a),color(addr))==palette[role],title+' 请核对 '+a+' 与 '+addr+' 的角色色 '+role)
     if brand in previous:
      require(color(previous[brand])==color(a),title+' 对比期品牌漏色 '+previous[brand]+' '+brand)
+  if manifest and 'yoy' in m:
+   require('同比数据展示' in sheets,'缺同期明细页')
+   cells={c.get('r'):c for c in xml(sheets['同比数据展示']).iter() if c.tag.endswith('}c')}
+   for addr,v in m['yoy'].items():
+    raw=value(addr)
+    require(raw==v if isinstance(v,str) else bool(raw) and abs(float(raw)-v)<1e-8*max(1,abs(v)),'同比不一致 '+addr)
+   require(not any(value(a) and a not in m['yoy'] for a in cells),'同比出现额外值')
   print('PASS',name,prose_len,count)
 if __name__=='__main__':check(*sys.argv[1:])
 

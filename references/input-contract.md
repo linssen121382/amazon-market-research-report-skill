@@ -166,5 +166,5 @@ Root-cause evidence contains `brand`, `parent_asin`, `parent_rank`, `asin`, `cur
 
 - Node 需能解析 @oai/artifact-tool。Python 3.10+ 需 openpyxl 3.1.5、Pillow 10+、lxml，可用 MARKET_PYTHON 指向解释器。以 assets/canonical-market-report-template.xlsx 为基础样式，最终布局由 finish_layout.py 生成。原始样式模板不可直接交付。
 - 生成器处理两个可比期间，纳入行要求量额均为非负数值。缺一项先补录或经用户同意另建量额齐全的交集，保留排除行并披露各项覆盖。不得为通过校验自行缩小样本。按当期父体去重，链接数另核对。仅有一个时点时不用双期生成器。
-- meta.yoy_baseline 只接收同期日均销量，不能代替同比明细。需要独立同比页时须再按同期与本期生成左表，复核后合入同比数据展示，不能只靠汇总值或单页 PASS 宣称完成三期。
+- meta.yoy_baseline 只接收同期日均销量，不能代替同比明细。有明细时设置 job.yoy = {period,days,source,comparable:true,rows}。period 是去年同期标识，source 是可交付的来源描述，rows 同 current 结构。两期纳入行先按父体唯一去重并核对同站同类同窗、币种及天数。自动追加同比数据展示静态快照，按品牌匹配，未上榜留空。修改源表必须重新生成。无明细时省略 yoy，不建虚假同比页。详见 manuscript-qa.md。
 - job.auxiliary_images 为按正文顺序排列的本地图片路径数组，相对 job.json 解析。未提供时仅自动生成本期按排名的日销量图，不能替代承诺的专项截图。数据更新后重建排序、图表、文案并核实末行。校验通过不代表内容、业务归因或截图正确。

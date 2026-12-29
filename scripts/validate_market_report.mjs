@@ -9,7 +9,9 @@ for (let i = 2; i < process.argv.length; i += 2) args[process.argv[i].replace(/^
 if (!args.file) throw new Error("Usage: node validate_market_report.mjs --file <report.xlsx> [--reference <reference.xlsx>] [--job <job.json>] [--preview-dir <dir>]");
 if (!args.job || !args.reference) throw new Error('终版校验必须提供--job和--reference，不能跳过配置、结论和母版检查。');
 const checkedJob=JSON.parse(await fs.readFile(args.job,'utf8'));
-const contentCheck=validateJob(checkedJob);
+import {review} from './validate_manuscript.mjs';
+const contentCheck = validateJob(checkedJob);
+review(checkedJob);
 await validateFiles(checkedJob,path.dirname(path.resolve(args.job)));
 
 const wb = await SpreadsheetFile.importXlsx(await FileBlob.load(args.file));
@@ -17,6 +19,7 @@ const layoutManifest=JSON.parse(await fs.readFile(`${args.file}.layout.json`,'ut
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {conclusionSections,paragraphText} from './report_contract.mjs';
+if(Boolean(checkedJob.yoy)!==Boolean(layoutManifest.yoy))throw Error('同比明细与交付页不匹配');
 const a=checkedJob.analysis;
 const expected=['核心判断：'+(checkedJob.meta.root_cause_status==='incomplete'?'根因分析未完成。':'')+a.executive_summary,...conclusionSections(a).filter(s=>s.items.length).map((s,i)=>(i+1)+'、'+s.title+'\n'+paragraphText(s.items))];
 expected.push(expected.length+'、下月策略\n'+a.strategies.map((x,i)=>(i+1)+'. '+x.narrative).join('\n\n'));

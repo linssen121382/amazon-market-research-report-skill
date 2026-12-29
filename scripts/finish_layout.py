@@ -39,6 +39,8 @@ def finalize(raw,out,manifest,jobfile):
         for col in ('B','K','Z'):
             role=current.get(ws[f'K{i}' if col=='Z' else f'{col}{i}'].value)
             if role in colors:ws[f'{col}{i}'].fill=PatternFill('solid',fgColor=colors[role][int(col=='Z')])
+    from yoy import make_yoy
+    make_yoy(wb,ws,job,colors,m)
     images=job.get('auxiliary_images',[])
     anchor=7
     with tempfile.TemporaryDirectory() as tmp:

@@ -254,7 +254,7 @@ function buildInfo(sheet, job, previousSheet, currentSheet) {
     ["西柚根因状态", m.xiyou_completed ? `已完成；成功调用${(job.xiyou_call_manifest || []).filter((x) => x.status === "success").length}次` : (m.root_cause_status === "incomplete" ? `根因分析未完成：${m.xiyou_status_note || "西柚不可用或调用失败"}` : "本任务未要求西柚根因分析")],
     ["已确认业务配置", `自有品牌：${m.company_brands.join('、') || '本次不适用'}；核心竞品：${m.core_competitors.join('、') || '由数据选择'}；用途：${m.configuration.purpose}`],
     ["建议边界", m.configuration.limitations.join('；') || '无另行提供的业务限制'],
-    ["同比口径", m.yoy_baseline == null ? "缺少可比同期源数据，不展示同比结论。" : `使用已记录同期基准：${m.yoy_baseline}`],
+    ["同比口径", job.yoy ? "按已确认同期明细生成静态同比页，源数据变化后重新生成。" : m.yoy_baseline == null ? "缺少可比同期源数据，不展示同比结论。" : `使用已记录同期基准：${m.yoy_baseline}`],
     ["源数据页", `${previousSheet}；${currentSheet}`],
   ];
   sheet.getRange(`A4:B${3 + rows.length}`).values = rows;
@@ -511,9 +511,11 @@ function buildConclusions(sheet, job, analysis) {
 const cli = argsOf(process.argv);
 if (!cli.job || !cli.out) throw new Error("Usage: node build_market_report.mjs --job <job.json> --out <report.xlsx> [--preview-dir <dir>]");
 const job = JSON.parse(await fs.readFile(cli.job, "utf8"));
+import {review} from './validate_manuscript.mjs';
 const jobCheck = validateJob(job);
+review(job);
 await validateFiles(job,path.dirname(path.resolve(cli.job)));
-job.meta ||= {}; job.meta.previous_days ||= 30; job.meta.current_days ||= 30; job.meta.currency_symbol ||= "$";
+job.meta ||= {}; if(![job.meta.previous_days,job.meta.current_days].every(x=>Number.isInteger(x)&&x>0))throw Error("请核对两期实际天数"); job.meta.currency_symbol ||= "$";
 const xiyouRequired = Boolean(job.meta.xiyou_requested || job.meta.xiyou_available);
 const xiyouIncompleteAllowed = job.meta.root_cause_status === "incomplete";
 if (xiyouRequired && !job.meta.xiyou_completed && !xiyouIncompleteAllowed) {

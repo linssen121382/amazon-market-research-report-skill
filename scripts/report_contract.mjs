@@ -180,7 +180,8 @@ export function textRows(text, {widthPx=780,fontSize=10,rowHeight=18,paddingPx=1
 
 export function conclusionSections(analysis) {
   const titles = ['市场变动','头部品牌','增长品牌','核心竞品','新进/退出品牌','自有品牌'];
-  return sectionKeys.map((key,i)=>({key,title:analysis.section_titles?.[key]||titles[i],items:analysis[key]||[]}));
+  if(analysis.comparison?.length)titles.push("自有品牌与核心竞品差距");
+  return (analysis.comparison?.length?[...sectionKeys,"comparison"]:sectionKeys).map((key,i)=>({key,title:analysis.section_titles?.[key]||titles[i],items:analysis[key]||[]}));
 }
 
 export function paragraphText(items) { return items.map(x=>x.narrative.trim().replace(/\\n/g,'\n')).join('\n\n'); }

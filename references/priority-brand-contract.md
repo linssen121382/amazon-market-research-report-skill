@@ -7,7 +7,7 @@ Selection is comparative within the category, not a universal 30% rule. Start wi
 Invariants before export:
 
 1. Every explicit display highlight has a registry row with the same role. The renderer does not infer additional surge/entrant labels from percentages.
-2. Every `飙升品牌` row is named in `analysis.growth_brands`: either an item with matching `subject`, or an item whose `covered_brands` explicitly contains it. Grouping must still give its own delta and reason/status, not only list a name.
+2. Every `飙升品牌` row is named in `analysis.growth_brands`: an independent item with matching `subject`. Do not replace it with an item whose `covered_brands` explicitly contains it. Grouping must still give its own delta and reason/status, not only list a name.
 3. Every `新进品牌` row is named in `analysis.entrants` by the same rule. Confirmed company/core brands remain in their dedicated sections.
 4. `selected_brands` includes every highlighted brand and every brand driving the executive market judgment. Each registry row records `selected_parents`; their gross historical-parent movement coverage must reach 70% even when Xiyou evidence is incomplete. Separate parent selection, any-investigated and complete-evidence coverage; do not use incomplete status to hide a missing brand.
 5. The main conclusion names material positive offsets as well as declines. If the market summary cites a brand as a driver, its section must explain its contribution or state the specific unresolved mechanism.
