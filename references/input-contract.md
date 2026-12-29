@@ -52,8 +52,8 @@ When multiple columns map to one field, choose the most specific non-empty field
 - Flag repeated identical parent-level estimates under distinct children before aggregation.
 - Filter primarily by leaf category/category path; use title/material text as supporting scope evidence.
 - Preserve raw anomaly values. Store any replacement in `monthly_sales_analysis`, with a reproducible method and impact note.
-- For a confirmed blank estimate caused by an in-scope listing's unrelated large-category assignment, use the `analysis-rules.md` nearest-valid-neighbor method on both sides of its same-leaf rank. Keep `monthly_sales_raw` blank; record both neighbor ranks, ASINs and observed monthly sales, computed mean, and reason in the row exception and data notes. Never substitute child sales or use an imputed neighbor.
-- If a documented sales override makes the source revenue sentinel/inconsistent, keep `monthly_revenue_raw` intact and store the snapshot-price-derived estimate separately in `monthly_revenue_analysis`. The display and formulas use that analysis field before raw revenue; label the result an estimate, never an observed monthly revenue or ASP.
+- 西柚补查后仍缺量或额，逐项请用户补录或确认仅按匹配范围继续。默认留空，禁止把缺失当零、用邻位均值或卡价乘销量代填。仅在用户明确要求时另列估算情景，保留原值、方法与影响，不混入主口径。
+- If raw revenue conflicts with a sales correction, retain the source and resolve the discrepancy before including the row.
 
 ## Builder job JSON
 
@@ -161,3 +161,10 @@ Root-cause evidence contains `brand`, `parent_asin`, `parent_rank`, `asin`, `cur
 - `alternatives_checked`: results of concrete grain/window/child/availability/independent-signal checks, not merely future work.
 
 `xiyou_completed` is a computed eligibility claim, not a switch to force through the builder. All selected brands must meet complete-evidence coverage. With insufficient evidence, keep factual analysis and available evidence, set `root_cause_status=incomplete`, `xiyou_completed=false`, and an explicit scope note. Partial reports still need confirmed configuration and all narrative sections.
+
+## 数据与生成器边界
+
+- Node 需能解析 @oai/artifact-tool。Python 3.10+ 需 openpyxl 3.1.5、Pillow 10+、lxml，可用 MARKET_PYTHON 指向解释器。以 assets/canonical-market-report-template.xlsx 为基础样式，最终布局由 finish_layout.py 生成。原始样式模板不可直接交付。
+- 生成器处理两个可比期间，纳入行要求量额均为非负数值。缺一项先补录或经用户同意另建量额齐全的交集，保留排除行并披露各项覆盖。不得为通过校验自行缩小样本。按当期父体去重，链接数另核对。仅有一个时点时不用双期生成器。
+- meta.yoy_baseline 只接收同期日均销量，不能代替同比明细。需要独立同比页时须再按同期与本期生成左表，复核后合入同比数据展示，不能只靠汇总值或单页 PASS 宣称完成三期。
+- job.auxiliary_images 为按正文顺序排列的本地图片路径数组，相对 job.json 解析。未提供时仅自动生成本期按排名的日销量图，不能替代承诺的专项截图。数据更新后重建排序、图表、文案并核实末行。校验通过不代表内容、业务归因或截图正确。

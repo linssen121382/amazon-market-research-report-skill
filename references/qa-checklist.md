@@ -7,7 +7,7 @@
 
 - All files and relevant sheets inspected.
 - Original source values preserved.
-- For rank-based sales imputations, raw sales remain blank, only confirmed cross-category rank missingness is eligible, and both same-leaf observed neighbors, their ranks/ASINs/raw sales, arithmetic mean and affected-total reconciliation are disclosed.
+- 西柚补查后仍缺量或额，逐项请用户补录或确认仅按匹配范围继续。默认留空，禁止把缺失当零、用邻位均值或卡价乘销量代填。仅在用户明确要求时另列估算情景，保留原值、方法与影响，不混入主口径。
 - Site, category, periods, snapshots, period type/days, currency, sampling, and sales grain visible.
 - Every exclusion/correction has a reason and raw value.
 - Product-type rules applied consistently to both periods.

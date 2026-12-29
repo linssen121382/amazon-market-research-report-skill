@@ -56,9 +56,9 @@ Test product scope, required-field completeness, sales grain, period comparabili
 
 ### Missing sales when the large-category rank is outside the measured category
 
-If an in-scope listing has a valid rank in the target leaf/subcategory but its sales estimate is blank because its large-category rank belongs elsewhere (for example, a marketplace-owned brand), estimate its sales from the two nearest *observed* listings on the same leaf category's ranking list: the closest valid-sales rank above and below the target. Use their arithmetic mean. If the immediately adjacent rank is absent, use the nearest available valid-sales rank on that side and record the skipped rank gap. Never use another leaf category, the target listing's child sales, or another imputed value as a neighbor. Require one valid observed neighbor on each side; otherwise leave sales missing and report the limitation.
+西柚补查后仍缺量或额，逐项请用户补录或确认仅按匹配范围继续。默认留空，禁止把缺失当零、用邻位均值或卡价乘销量代填。仅在用户明确要求时另列估算情景，保留原值、方法与影响，不混入主口径。
 
-Preserve the source sales cell as missing. Store the estimate only in `monthly_sales_analysis`, mark the row included, and record the target ASIN, target leaf rank, both neighbor ranks/ASINs/raw sales, formula and estimated result in `exception`/`mapping_notes` and `数据说明`. Do not change source revenue; derived daily revenue may use the existing snapshot-price × analysis-sales estimate rule and must remain labeled estimated. Reconcile the market and brand totals, shares, rankings, parent movements and every affected narrative after the imputation. Describe the resulting changes as rank-based estimates, not observed sales. Apply the method only when the missingness reason is confirmed to be the unrelated large-category assignment; it is not a general way to fill arbitrary blanks.
+估算情景须与主表分列，缺失原因、来源和样本覆盖可追溯。
 
 Third-party revenue derived from point-in-time price × estimated monthly sales is not a true monthly revenue or ASP trend. Lead with sales volume and sales share; use Xiyou daily non-empty prices when price is part of the cause.
 

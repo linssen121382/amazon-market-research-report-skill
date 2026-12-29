@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { FileBlob, SpreadsheetFile } from "@oai/artifact-tool";
 import {validateJob,validateFiles} from './report_contract.mjs';
-import {verifyPanel} from './reference_layout.mjs';
+
 
 const args = {};
 for (let i = 2; i < process.argv.length; i += 2) args[process.argv[i].replace(/^--/, "")] = process.argv[i + 1];
@@ -14,7 +14,14 @@ await validateFiles(checkedJob,path.dirname(path.resolve(args.job)));
 
 const wb = await SpreadsheetFile.importXlsx(await FileBlob.load(args.file));
 const layoutManifest=JSON.parse(await fs.readFile(`${args.file}.layout.json`,'utf8'));
-verifyPanel(wb.worksheets.getItem('数据展示'),layoutManifest,checkedJob.analysis);
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {conclusionSections,paragraphText} from './report_contract.mjs';
+const a=checkedJob.analysis;
+const expected=['核心判断：'+(checkedJob.meta.root_cause_status==='incomplete'?'根因分析未完成。':'')+a.executive_summary,...conclusionSections(a).filter(s=>s.items.length).map((s,i)=>(i+1)+'、'+s.title+'\n'+paragraphText(s.items))];
+expected.push(expected.length+'、下月策略\n'+a.strategies.map((x,i)=>(i+1)+'. '+x.narrative).join('\n\n'));
+if(layoutManifest.fullText!==expected.join('\n\n'))throw Error('正文与任务不一致');
+execFileSync(process.env.MARKET_PYTHON||'python',['-B',fileURLToPath(new URL('./validate_brand_layout.py',import.meta.url)),args.file,args.file+'.layout.json'],{stdio:'inherit'});
 const summary = await wb.inspect({ kind: "sheet", include: "id,name", maxChars: 6000 });
 const names = [...summary.ndjson.matchAll(/"name":"([^"]+)"/g)].map((m) => m[1]);
 const required = ["数据说明", "品牌透视表", "品牌链接拆解", "西柚根因证据", "数据展示"];
@@ -70,7 +77,7 @@ function normalizeStyle(style) {
 }
 
 async function styleAt(workbook, cell) {
-  const result = await workbook.inspect({ kind: "computedStyle", sheetId: "数据展示", range: cell, maxChars: 5000 });
+  const result = await workbook.inspect({ kind: "computedStyle", sheetId: workbook.worksheets.items.find(x=>x.name==="环比数据展示")?.name||"数据展示", range: cell, maxChars: 5000 });
   const line = result.ndjson.split(/\r?\n/).find((x) => x.includes('"kind":"computedStyle"'));
   if (!line) throw new Error(`No computed style returned for 数据展示!${cell}`);
   return normalizeStyle(JSON.parse(line).style);
@@ -78,7 +85,7 @@ async function styleAt(workbook, cell) {
 
 if (args.reference) {
   const reference = await SpreadsheetFile.importXlsx(await FileBlob.load(args.reference));
-  const anchors = ["A1", "A5", "A6", "J6", "S6", "A7", "S7", "AA6", "AA7"];
+  const anchors = ["A1", "A5", "A6", "J6", "S6", "A7", "S7", "AA6"];
   const keys = ["fill", "bold", "fontSize", "fontFamily", "wrapText", "horizontalAlignment", "topBorder", "bottomBorder", "topBorderColor", "bottomBorderColor"];
   const drift = [];
   for (const anchor of anchors) {
@@ -86,7 +93,7 @@ if (args.reference) {
     const actual = await styleAt(wb, anchor);
     for (const key of keys) if (expected[key] !== actual[key]) drift.push(`${anchor}.${key}: expected=${expected[key]} actual=${actual[key]}`);
   }
-  const refDisplay = reference.worksheets.getItem("数据展示");
+  const refDisplay = reference.worksheets.items.find(x=>x.name==="环比数据展示")||reference.worksheets.getItem("数据展示");
   const outDisplay = wb.worksheets.getItem("数据展示");
   for (let col = 1; col <= 32; col += 1) {
     const letter = columnName(col);

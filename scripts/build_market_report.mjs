@@ -1,3 +1,5 @@
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import fs from "node:fs/promises";
 import path from "node:path";
 import { FileBlob, SpreadsheetFile, Workbook } from "@oai/artifact-tool";
@@ -55,7 +57,7 @@ function analysisSales(row) {
 function analysisRevenue(row) {
   if (typeof row.monthly_revenue_analysis === "number" && Number.isFinite(row.monthly_revenue_analysis)) return row.monthly_revenue_analysis;
   const raw = n(row.monthly_revenue_raw);
-  return raw || n(row.price_snapshot) * analysisSales(row);
+  return raw;
 }
 
 function normalizeRows(rows) {
@@ -205,7 +207,7 @@ function buildSourceSheet(sheet, rows, days, tableName, currency) {
   const headers = [...rawHeaders, ...std];
   const matrix = rows.map((row) => [
     ...rawHeaders.map((h) => row.raw[h] ?? null), row.asin, row.brand, row.parent_asin, row.parent_source_missing ? "Y" : "N",
-    row.included ? "Y" : "N", text(row.exception), n(row.monthly_sales_raw) || null, analysisSales(row), n(row.monthly_revenue_raw) || null, row.monthly_revenue_analysis ?? null,
+    row.included ? "Y" : "N", text(row.exception), row.monthly_sales_raw ?? null, row.monthly_sales_analysis ?? row.monthly_sales_raw ?? null, row.monthly_revenue_raw ?? null, row.monthly_revenue_analysis ?? null,
     n(row.price_snapshot) || null, null, null, null, text(row.sales_grain || "未判定"),
   ]);
   sheet.showGridLines = false;
@@ -218,9 +220,9 @@ function buildSourceSheet(sheet, rows, days, tableName, currency) {
   if (rows.length) {
     sheet.getRange(`${a["日销量(估算)"]}2`).formulas = [[`=IF(${a["纳入标记"]}2="Y",${a["分析月销量"]}2/${days},0)`]];
     sheet.getRange(`${a["日销量(估算)"]}2:${a["日销量(估算)"]}${last}`).fillDown();
-    sheet.getRange(`${a["日销售额(估算)"]}2`).formulas = [[`=IF(${a["纳入标记"]}2<>"Y",0,IF(ISNUMBER(${a["分析月销售额"]}2),${a["分析月销售额"]}2/${days},IF(${a["月销售额原值"]}2>0,${a["月销售额原值"]}2/${days},${a["价格快照"]}2*${a["分析月销量"]}2/${days})))`]];
+    sheet.getRange(`${a["日销售额(估算)"]}2`).formulas = [[`=IF(${a["纳入标记"]}2<>"Y",0,IF(ISNUMBER(${a["分析月销售额"]}2),${a["分析月销售额"]}2/${days},${a["月销售额原值"]}2/${days}))`]];
     sheet.getRange(`${a["日销售额(估算)"]}2:${a["日销售额(估算)"]}${last}`).fillDown();
-    sheet.getRange(`${a["父ASIN去重标记"]}2`).formulas = [[`=IF(OR(${a["纳入标记"]}2<>"Y",${a["分析父ASIN"]}2=""),0,--(COUNTIFS($${a["标准品牌"]}$2:${a["标准品牌"]}2,${a["标准品牌"]}2,$${a["分析父ASIN"]}$2:${a["分析父ASIN"]}2,${a["分析父ASIN"]}2)=1))`]];
+    sheet.getRange(`${a["父ASIN去重标记"]}2`).formulas = [[`=IF(OR(${a["纳入标记"]}2<>"Y",${a["分析父ASIN"]}2=""),0,--(COUNTIFS($${a["纳入标记"]}$2:${a["纳入标记"]}2,"Y",$${a["标准品牌"]}$2:${a["标准品牌"]}2,${a["标准品牌"]}2,$${a["分析父ASIN"]}$2:${a["分析父ASIN"]}2,${a["分析父ASIN"]}2)=1))`]];
     sheet.getRange(`${a["父ASIN去重标记"]}2:${a["父ASIN去重标记"]}${last}`).fillDown();
   }
   styleTable(sheet.getRange(`A2:${colLetter(headers.length)}${last}`));
@@ -247,7 +249,7 @@ function buildInfo(sheet, job, previousSheet, currentSheet) {
     ["期间口径", `上期：${m.previous_period_type || "未说明"} / ${m.previous_days || 30}天；本期：${m.current_period_type || "未说明"} / ${m.current_days || 30}天`],
     ["采样规则", m.sampling_rule || "未提供，市场容量不可外推"],
     ["销售主口径", "主结论使用分析日销量与销量份额；先核品牌全链接，再按每期历史父ASIN汇总。"],
-    ["销售额口径", "第三方月销售额若由当前价×销量推算，仅作为快照估算，不代表整月真实均价成交额。"],
+    ["销售额口径", "使用已核实的同期样本金额，第三方估值不代表实际成交额。"],
     ["父体证据边界", "源表父ASIN仅代表对应历史快照；西柚当前父体不得覆盖或合并历史关系。"],
     ["西柚根因状态", m.xiyou_completed ? `已完成；成功调用${(job.xiyou_call_manifest || []).filter((x) => x.status === "success").length}次` : (m.root_cause_status === "incomplete" ? `根因分析未完成：${m.xiyou_status_note || "西柚不可用或调用失败"}` : "本任务未要求西柚根因分析")],
     ["已确认业务配置", `自有品牌：${m.company_brands.join('、') || '本次不适用'}；核心竞品：${m.core_competitors.join('、') || '由数据选择'}；用途：${m.configuration.purpose}`],
@@ -413,7 +415,7 @@ function buildDisplay(sheet, analysis, previousLabel, currentLabel, currency, re
   const previousTotal=reconciliation.reduce((s,r)=>s+r.previous,0); const currentTotal=reconciliation.reduce((s,r)=>s+r.current,0);
   const previousRevenueTotal=reconciliation.reduce((s,r)=>s+r.previousRevenue,0); const currentRevenueTotal=reconciliation.reduce((s,r)=>s+r.currentRevenue,0);
   sheet.getRange("L2:P2").values=[[meta.yoy_label || "同比基准",previousLabel,currentLabel,"环比","同比"]];
-  sheet.getRange("K3:P3").values=[["市容量",meta.yoy_baseline??null,previousTotal,currentTotal,previousTotal?currentTotal/previousTotal-1:null,meta.yoy_baseline?currentTotal/meta.yoy_baseline-1:null]];
+  sheet.getRange("K3:P3").values=[["日均销量",meta.yoy_baseline??null,previousTotal,currentTotal,previousTotal?currentTotal/previousTotal-1:null,meta.yoy_baseline?currentTotal/meta.yoy_baseline-1:null]];
   sheet.getRange("L2:P2").format={font:{size:10},horizontalAlignment:"center"};
   sheet.getRange("K3:P3").format={font:{size:10},horizontalAlignment:"center"};
   sheet.getRange("K3").format.font={bold:true,size:10};
@@ -434,7 +436,7 @@ function buildDisplay(sheet, analysis, previousLabel, currentLabel, currency, re
   sheet.getRange("S7:Y7").format={fill:COLORS.gold,font:{size:10},horizontalAlignment:"center",verticalAlignment:"center",wrapText:true,borders:allBorder};
   sheet.getRange("Z7").values=[["品牌情况"]]; sheet.getRange("Z7").format={fill:COLORS.company,font:{bold:true,size:10},horizontalAlignment:"center",verticalAlignment:"center",wrapText:true,borders:allBorder};
   sheet.getRange("A7:Z7").format.rowHeight=31;
-  const prev=[...reconciliation].filter(r=>r.previous>0).sort((a,b)=>b.previous-a.previous); const curr=[...reconciliation].filter(r=>r.current>0).sort((a,b)=>b.current-a.current);
+  const prev=[...reconciliation].filter(r=>r.previousAsinCount>0).sort((a,b)=>b.previous-a.previous); const curr=[...reconciliation].filter(r=>r.currentAsinCount>0).sort((a,b)=>b.current-a.current);
   const previousAsinTotal=prev.reduce((s,r)=>s+r.previousAsinCount,0); const currentAsinTotal=curr.reduce((s,r)=>s+r.currentAsinCount,0);
   const previousRank=new Map(prev.map((r,i)=>[r.brand,i+1])); const roleMap=new Map((brandRoles||[]).map((r)=>[r.brand,r.role]));
   const dataRows=Math.max(prev.length,curr.length,1); const first=8,last=first+dataRows-1;
@@ -478,7 +480,7 @@ function buildDisplay(sheet, analysis, previousLabel, currentLabel, currency, re
     mergeBlock(`AA${row}:AF${row}`,`${sectionNo}、${section.title}`,{fill:COLORS.canonicalTitle,font:{bold:true,size:11,name:"宋体"},verticalAlignment:"center",borders:allBorder});
     sheet.getRange(`AA${row}:AF${row}`).format.rowHeight=22; row+=1;
     mergeBlock(`AA${row}:AF${row+bodyRows-1}`,paragraph,{fill:COLORS.conclusionBody,font:{size:10,name:"宋体"},wrapText:true,verticalAlignment:"top",horizontalAlignment:"left",borders:allBorder});
-    layout.push({key:section.key,header:`AA${row-1}:AF${row-1}`,range:`AA${row}:AF${row+bodyRows-1}`,start:row,end:row+bodyRows-1,text:paragraph,fontSize:profile.formats.body.font.size});
+    layout.push({title:sectionNo+"、"+section.title,key:section.key,header:`AA${row-1}:AF${row-1}`,range:`AA${row}:AF${row+bodyRows-1}`,start:row,end:row+bodyRows-1,text:paragraph,fontSize:profile.formats.body.font.size});
     for(let rr=row;rr<row+bodyRows;rr+=1)sheet.getRange(`A${rr}:AF${rr}`).format.rowHeight=18;
     row+=bodyRows; sectionNo+=1;
   }
@@ -489,14 +491,14 @@ function buildDisplay(sheet, analysis, previousLabel, currentLabel, currency, re
     mergeBlock(`AA${row}:AF${row}`,`${sectionNo}、下月策略`,{fill:COLORS.gold,font:{bold:true,size:11,name:"宋体"},verticalAlignment:"center",borders:allBorder});
     sheet.getRange(`AA${row}:AF${row}`).format.rowHeight=22; row+=1;
     mergeBlock(`AA${row}:AF${row+bodyRows-1}`,paragraph,{fill:COLORS.sand,font:{size:10,name:"宋体"},wrapText:true,verticalAlignment:"top",horizontalAlignment:"left",borders:allBorder});
-    layout.push({key:'strategies',header:`AA${row-1}:AF${row-1}`,range:`AA${row}:AF${row+bodyRows-1}`,start:row,end:row+bodyRows-1,text:paragraph,fontSize:profile.formats.strategyBody.font.size});
+    layout.push({title:sectionNo+'、下月策略',key:'strategies',header:`AA${row-1}:AF${row-1}`,range:`AA${row}:AF${row+bodyRows-1}`,start:row,end:row+bodyRows-1,text:paragraph,fontSize:profile.formats.strategyBody.font.size});
     for(let rr=row;rr<row+bodyRows;rr+=1)sheet.getRange(`A${rr}:AF${rr}`).format.rowHeight=18;
     row+=bodyRows;
   }
   const widths=[8,17,8,9,11,8,8,8,9,8,17,8,9,11,8,8,8,9,7,7,7,8,8,8,8,12,18,18,18,18,18,18]; for(let c=1;c<=32;c+=1) sheet.getRange(`${colLetter(c)}1:${colLetter(c)}${Math.max(totalRow,row)}`).format.columnWidth=widths[c-1];
   sheet.freezePanes.freezeRows(7); sheet.freezePanes.freezeColumns(2); sheet.showGridLines=false;
   applyReferenceProfile(sheet,profile,{first,last,totalRow,endRow:Math.max(totalRow,row),layout,prev,curr,roleMap});
-  return {layout,panelWidthPx,totalRow,endRow:Math.max(totalRow,row),core:`核心判断：${core}`};
+  return {layout,chart:curr.map(x=>x.current),panelWidthPx,totalRow,endRow:Math.max(totalRow,row),core:`核心判断：${core}`};
 }
 
 function buildConclusions(sheet, job, analysis) {
@@ -523,9 +525,15 @@ if (job.meta.xiyou_completed) {
   if (!(job.root_cause_evidence || []).length) throw new Error("Xiyou evidence gate failed: successful calls exist but root_cause_evidence is empty.");
 }
 const previous = normalizeRows(job.previous); const current = normalizeRows(job.current);
-if (!previous.length && !current.length) throw new Error("Job has no previous or current rows.");
+if (!previous.some(included) || !current.some(included)) throw new Error("双期生成器要求两期均有纳入行");
 const pName = safeSheetName(job.meta.previous_label || job.meta.previous_period, "上期"); const cName = safeSheetName(job.meta.current_label || job.meta.current_period, "本期");
 if (pName === cName) throw new Error("Previous and current source sheet names collide; supply distinct labels.");
+for (const row of [...previous,...current].filter(included)){
+  for (const key of ['monthly_sales','monthly_revenue']) {
+    const value=row[key+'_analysis']??row[key+'_raw'];
+    if(typeof value!=='number'||!Number.isFinite(value)||value<0)throw Error('纳入行缺有效量额，先补录或经用户认可后仅按量额齐全样本统计：'+row.asin+' '+key);
+  }
+}
 const brandAgg = aggregateBrands(previous, current, job.meta.previous_days, job.meta.current_days); const brands = brandAgg.map((x)=>x.brand);
 const reconciliation = brandReconciliation(previous,current,job.meta.previous_days,job.meta.current_days,brandAgg);
 const parentRows = (job.parent_evidence || []).length ? job.parent_evidence : autoParentRows(previous,current,job.meta.previous_days,job.meta.current_days);
@@ -540,22 +548,36 @@ const layoutManifest=buildDisplay(display,analysis,job.meta.previous_label||job.
 // Link displayed metrics to the formula summary. Brand ordering is a report snapshot;
 // values and shares update with source inputs without silently re-sorting the narrative.
 const pivotRows=new Map(brands.map((brand,i)=>[brand,i+3]));
-const pr=[...reconciliation].filter(r=>r.previous>0).sort((a,b)=>b.previous-a.previous);
-const cr=[...reconciliation].filter(r=>r.current>0).sort((a,b)=>b.current-a.current);
+const pr=[...reconciliation].filter(r=>r.previousAsinCount>0).sort((a,b)=>b.previous-a.previous);
+const cr=[...reconciliation].filter(r=>r.currentAsinCount>0).sort((a,b)=>b.current-a.current);
 const pt=pivotMeta.total,dt=layoutManifest.totalRow;
-for(const [items,offset,mapping] of [[pr,0,{D:'D',E:'E',F:'F',H:'G',I:'H'}],[cr,9,{M:'J',N:'K',O:'L',Q:'M',R:'N',S:'P',T:'R',V:'T'}]])items.forEach((r,i)=>{
+for(const [items,offset,mapping] of [[pr,0,{D:'D',E:'E',F:'F',H:'G',I:'H'}],[cr,9,{M:'J',N:'K',O:'L',Q:'M',R:'N',S:'P',T:'R'}]])items.forEach((r,i)=>{
   const row=i+8,pivotRow=pivotRows.get(r.brand);
   for(const [dest,source] of Object.entries(mapping))display.getRange(`${dest}${row}`).formulas=[[`='品牌透视表'!${source}${pivotRow}`]];
-  if(offset===9){display.getRange(`W${row}:Y${row}`).formulas=[[`='品牌透视表'!L${pivotRow}-'品牌透视表'!F${pivotRow}`,`='品牌透视表'!M${pivotRow}-'品牌透视表'!G${pivotRow}`,`='品牌透视表'!N${pivotRow}-'品牌透视表'!H${pivotRow}`]];}
+  if(offset===9 && pr.some(p=>p.brand===r.brand))display.getRange("V"+row).values=[[pr.findIndex(p=>p.brand===r.brand)-i]];
+  if(offset===9&&!pr.some(p=>p.brand===r.brand)){display.getRange(`S${row}:Y${row}`).clear({applyTo:"contents"});}else if(offset===9){display.getRange(`W${row}:Y${row}`).formulas=[[`='品牌透视表'!L${pivotRow}-'品牌透视表'!F${pivotRow}`,`='品牌透视表'!M${pivotRow}-'品牌透视表'!G${pivotRow}`,`='品牌透视表'!N${pivotRow}-'品牌透视表'!H${pivotRow}`]];}
 });
 for(const [dest,source] of Object.entries({D:'D',E:'E',F:'F',M:'J',N:'K',O:'L',S:'P',T:'R'}))display.getRange(`${dest}${dt}`).formulas=[[`='品牌透视表'!${source}${pt}`]];
 display.getRange('M3:O3').formulas=[[`='品牌透视表'!D${pt}`,`='品牌透视表'!J${pt}`,`='品牌透视表'!P${pt}`]];
 for(const c of ['S','T','U','V','W','X','Y']){display.getRange(`${c}8:${c}${dt-1}`).conditionalFormats.add('cellIs',{operator:'greaterThan',formula:0,format:{fill:COLORS.greenLight,font:{color:COLORS.darkGreen}}});display.getRange(`${c}8:${c}${dt-1}`).conditionalFormats.add('cellIs',{operator:'lessThan',formula:0,format:{fill:COLORS.redLight,font:{color:COLORS.red}}});}
 
 await fs.mkdir(path.dirname(path.resolve(cli.out)),{recursive:true});
-await fs.writeFile(`${cli.out}.layout.json`,JSON.stringify({...layoutManifest,reference:profile.filename,jobCheck},null,2),'utf8');
-if (cli["preview-dir"]) { await fs.mkdir(cli["preview-dir"],{recursive:true}); const allNames=[pName,cName,"数据说明","品牌透视表","品牌链接拆解","西柚根因证据","数据展示",...(conclusions?["结论分析"]:[])]; const names=cli['preview-sheets']?cli['preview-sheets'].split(','):allNames; for (const name of names) { if(!allNames.includes(name))throw new Error(`Unknown preview sheet: ${name}`); const img=await wb.render({sheetName:name,autoCrop:"all",scale:1,format:"png"}); await fs.writeFile(path.join(cli["preview-dir"],`${name}.png`),new Uint8Array(await img.arrayBuffer())); } }
-const output=await SpreadsheetFile.exportXlsx(wb); await output.save(cli.out);
+const temp=await fs.mkdtemp(path.join(path.dirname(path.resolve(cli.out)),'.report-'));
+const raw=path.join(temp,'raw.xlsx'), finished=path.join(temp,'finished.xlsx'),manifest=path.join(temp,'layout.json');
+await fs.writeFile(manifest,JSON.stringify({...layoutManifest,reference:profile.filename,jobCheck},null,2),'utf8');
+const output=await SpreadsheetFile.exportXlsx(wb);await output.save(raw);
+execFileSync(process.env.MARKET_PYTHON||'python',['-B',fileURLToPath(new URL('./finish_layout.py',import.meta.url)),raw,finished,manifest,path.resolve(cli.job)],{stdio:'inherit'});
+await fs.copyFile(finished,cli.out);
+await fs.copyFile(manifest,cli.out+'.layout.json');
+await fs.rm(temp,{recursive:true,force:true});
+if(cli['preview-dir']){
+  const finalBook=await SpreadsheetFile.importXlsx(await FileBlob.load(cli.out));
+  await fs.mkdir(cli['preview-dir'],{recursive:true});
+  for(const name of cli['preview-sheets']?.split(',')||[pName,cName,'数据说明','品牌透视表','品牌链接拆解','西柚根因证据','数据展示']){
+    const img=await finalBook.render({sheetName:name,autoCrop:'all',scale:1,format:'png'});
+    await fs.writeFile(path.join(cli['preview-dir'],path.basename(name)+'.png'),new Uint8Array(await img.arrayBuffer()));
+  }
+}
 const check=await wb.inspect({kind:"table",range:`'品牌透视表'!A1:U${pivotMeta.total}`,include:"values,formulas",tableMaxRows:8,tableMaxCols:21,maxChars:6000}); console.log(check.ndjson);
 const errors=await wb.inspect({kind:"match",searchTerm:"#REF!|#DIV/0!|#VALUE!|#NAME\\?|#N/A",options:{useRegex:true,maxResults:100},summary:"final formula error scan",maxChars:3000}); console.log(errors.ndjson);
 console.log(`OUTPUT=${path.resolve(cli.out)}`);

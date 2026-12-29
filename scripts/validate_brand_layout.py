@@ -2,7 +2,7 @@
 import sys,re,zipfile
 from xml.etree import ElementTree as ET
 from posixpath import dirname,join,normpath,basename
-def check(file):
+def check(file,manifest=None):
  with zipfile.ZipFile(file) as z:
   def xml(k):return ET.fromstring(z.read(k))
   def rel(k):
@@ -33,6 +33,10 @@ def check(file):
     count+=1
   require(count>0,'缺辅助图')
   prose_len=len(value('AA7'))
+  if manifest:
+   import json
+   with open(manifest,encoding='utf8') as f:m=json.load(f)
+   require(value('AA7')==m['fullText'] and count==m['imageCount'],'正文或图片数量不一致')
   styles=xml('xl/styles.xml')
   def color(addr):
    xf=styles.find('{*}cellXfs')[int(cells[addr].get('s',0))]
@@ -45,11 +49,11 @@ def check(file):
    sh=xml(sheets[title]);cells={c.get('r'):c for c in sh.iter() if c.tag.endswith('}c')}
    previous={value(k).strip().casefold():k for k in cells if re.fullmatch('B[0-9]+',k) and int(k[1:])>=8 and value(k)}
    for addr in cells:
-    if not re.fullmatch('Z[0-9]+',addr) or value(addr) not in palette:continue
+    if not re.fullmatch('Z[0-9]+',addr) or int(addr[1:])<8 or value(addr) not in palette:continue
     role=value(addr);a='K'+addr[1:];brand=value(a).strip().casefold()
     require(brand and (color(a),color(addr))==palette[role],title+' 请核对 '+a+' 与 '+addr+' 的角色色 '+role)
     if brand in previous:
      require(color(previous[brand])==color(a),title+' 对比期品牌漏色 '+previous[brand]+' '+brand)
   print('PASS',name,prose_len,count)
-if __name__=='__main__':check(sys.argv[1])
+if __name__=='__main__':check(*sys.argv[1:])
 

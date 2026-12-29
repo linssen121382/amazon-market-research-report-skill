@@ -4,7 +4,7 @@ const hex = x => typeof x?.value === 'string' && /^[0-9a-f]{6,8}$/i.test(x.value
 export const col = n => {let s='';while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26);}return s;};
 
 export async function formatAt(wb,cell) {
-  const r = await wb.inspect({kind:'computedStyle',sheetId:'数据展示',range:cell,maxChars:5000});
+  const r = await wb.inspect({kind:'computedStyle',sheetId:wb.worksheets.items.find(x=>x.name==='环比数据展示')?.name||'数据展示',range:cell,maxChars:5000});
   const s = r.ndjson.split(/\r?\n/).map(x=>JSON.parse(x)).find(x=>x.kind==='computedStyle')?.style;
   if (!s) throw new Error(`母版样式缺失：${cell}`);
   const result = {font:{size:s.font?.fontSize||10,name:s.font?.typeface||'宋体',bold:Boolean(s.font?.bold)},wrapText:Boolean(s.wrapText)};
@@ -18,13 +18,15 @@ export async function formatAt(wb,cell) {
 
 export async function loadReferenceProfile(filename) {
   const ref = await SpreadsheetFile.importXlsx(await FileBlob.load(filename));
-  const sheet=ref.worksheets.getItem('数据展示');
+  const sheet=ref.worksheets.items.find(x=>x.name==='环比数据展示')||ref.worksheets.getItem('数据展示');
   const values=sheet.getRange('AA1:AA150').values;
   const sectionRows=values.map((r,i)=>({row:i+1,text:String(r[0]||'')})).filter(r=>/^[一二三四五六七八九十\d]+[、.]/.test(r.text) && r.row>=8);
   const first=sectionRows[0]?.row;
   const strategy=sectionRows.find(r=>/策略/.test(r.text))?.row;
-  if (!first || !strategy || !String(sheet.getRange('AA6').values[0][0]).includes('结论')) throw new Error('母版不是受支持的A:Y表格、AA:AF结论布局；需按该母版调整脚本，不能静默套通用主题。');
+  const single=String(sheet.getRange('AA6').values[0][0]).includes('指标分析') && ['B7','K7','S7','Z7'].every(a=>sheet.getRange(a).values[0][0]);
+  if (!single && (!first || !strategy || !String(sheet.getRange('AA6').values[0][0]).includes('结论'))) throw new Error('母版不是受支持的A:Y表格、AA:AF结论布局；需按该母版调整脚本，不能静默套通用主题。');
   const samples={title:'A1',market:'A5',previous:'A6',current:'J6',compare:'S6',header:'A7',compareHeader:'S7',panel:'AA6',summary:'AA7',section:`AA${first}`,body:`AA${first+1}`,strategy:`AA${strategy}`,strategyBody:`AA${strategy+1}`,data:'A8',company:'Z8',competitor:'Z9',surge:'Z10',entrant:'Z11'};
+  if(single)Object.assign(samples,{body:'AA7',section:'AA7',strategy:'AA7',strategyBody:'AA7',company:'Z2',competitor:'Z3',surge:'Z4',entrant:'Z5'});
   const formats={};
   for(const [key,cell] of Object.entries(samples))formats[key]=await formatAt(ref,cell);
   const widths=Array.from({length:32},(_,i)=>sheet.getRange(`${col(i+1)}1`).format.columnWidth);

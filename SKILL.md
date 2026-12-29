@@ -1,6 +1,6 @@
 ---
 name: amazon-market-research-report
-description: Collect Amazon Best Sellers rankings via the SellerSprite browser extension (卖家精灵插件抓榜、BSR Top100、榜单导出) or import historical ranking snapshots. Turn Amazon category exports and optional competitor evidence into a formula-driven Chinese monthly market-research workbook, including source cleaning, brand and parent-ASIN reconciliation, root-cause analysis, executive conclusions, and next-month actions. Use for reusable category/monthly reports; do not use for a single-ASIN lookup or non-Amazon research.
+description: Collect Amazon Best Sellers rankings via independent US public pages or the optional SellerSprite browser extension (卖家精灵插件抓榜、BSR Top100、榜单导出) or import historical ranking snapshots. Turn Amazon category exports and optional competitor evidence into a formula-driven Chinese monthly market-research workbook, including source cleaning, brand and parent-ASIN reconciliation, root-cause analysis, executive conclusions, and next-month actions. Use for reusable category/monthly reports; do not use for a single-ASIN lookup or non-Amazon research.
 ---
 
 # Amazon Market Research Report
@@ -25,7 +25,7 @@ description: Collect Amazon Best Sellers rankings via the SellerSprite browser e
 - `busy` 时稍后复查目录是否可用，勿删除其他进程的锁。仅在 `restore_required` 时暂停，提示从返回的 backup 路径恢复到 root。
 - 此检查适用于独立安装在 skills 目录内的完整技能包。维护源码、审查代码和检查安装状态时无需执行。旧版本按时间保存在 skills 同级的 skill-backups/amazon-market-research-report/ 下。
 
-市调取数、卖家精灵插件抓榜或导入榜单时，先按 [卖家精灵榜单采集与核验](references/sellersprite-bsr.md) 执行。仅抓榜时交付原表、核验结果和缺口后结束。做月报时按下方阶段继续。
+优先复用同站同节点同期的已核验快照。缺当前美国榜时按[独立读取与父体量额](references/bsr-parent-sales.md)抓榜。仅在用户指定插件或导入插件历史表时走[卖家精灵流程](references/sellersprite-bsr.md)。仅抓榜时交付原始快照、核验结果和缺口后结束。
 
 Follow the four review stages below for every monthly report. Generate the final workbook only after the user approves the complete manuscript. Infer technical column mappings yourself; do not ask the user to calculate metrics or draft conclusions. Treat a user-supplied final workbook as authority for layout and writing style, never as evidence for another category/month. Otherwise use [assets/canonical-market-report-template.xlsx](assets/canonical-market-report-template.xlsx).
 
@@ -87,7 +87,7 @@ Normalize brands, ASINs, historical parent ASINs, dates, currencies, percentages
 
 Exclude only with a reproducible rule and explicit reason. Never silently repair an anomaly. Preserve the raw value, put the correction in a separate analysis field, and document the method and effect on totals. Keep correction detail in `数据说明`; do not repeatedly foreground correction history in the executive narrative.
 
-For a blank sales estimate caused by an in-scope listing ranking under an unrelated large category, apply only the same-leaf, two-sided neighboring-rank mean defined in [references/analysis-rules.md](references/analysis-rules.md); otherwise keep the sales missing.
+西柚补查后仍缺量或额，逐项请用户补录或确认仅按匹配范围继续。默认留空，禁止把缺失当零、用邻位均值或卡价乘销量代填。仅在用户明确要求时另列估算情景，保留原值、方法与影响，不混入主口径。
 
 ### 4. Calculate with the correct grain
 
