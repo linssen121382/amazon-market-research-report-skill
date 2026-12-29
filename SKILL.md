@@ -5,6 +5,17 @@ description: Collect Amazon Best Sellers rankings via the SellerSprite browser e
 
 # Amazon Market Research Report
 
+## 固定母表版式（交付必检）
+
+此规则适用于后续所有正式市调 Excel，优先于旧模板、旧生成器及分段合并示例。仅用户本次明确指定其他版式时变更。沿用已确认的 2026 年 12 月拳击裤母表版布局，不携带历史业务数据。
+
+1. 左侧 A:I 放历史榜，J:R 放本期榜，分别按销量降序。S:Y 按品牌匹配，禁止直接拿同排不同品牌比较。依次为销量增幅、销售额增幅、ASIN 数量差、名次提升、客单价美元差、销量份额差、销售额份额差。Z 为品牌情况。保留母表标题、顶部三期汇总、列宽、行高、分区颜色、条件格式、总计及角色标色。缺失基数不补零。
+2. 环比页 AA6:AF6 放指标分析标题。正文从 AA7 至 AF 末行，只允许一个大合并单元格。将审定全文用可编辑富文本写入 AA7，板块标题加粗分色，段内换行。根据全文长度扩展合并行数，不挤高左表、不按段落或板块拆格、不截图替代正文。同比页保留品牌对比，不重复放分析。
+3. AG 列起为独立辅助图区。随正文顺序自上而下放置对应的可读截图、图表或数据表图片。不得遮挡正文或左表。动态调整图高、间距和宽度，核查无裁切重叠。
+4. 修改数据后同步刷新所有关联源表、透视、排名、同环比、汇总、正文数字和判断，重新生成关联截图。历史原值另存，禁止把单次纠偏自动推广至其他期。
+5. 必须对最终交付文件运行 python scripts/validate_brand_layout.py 文件路径，并复核左右分榜排序、同品牌差值、正文完整性及图像位置。失败则修复并复测。旧生成器如输出多块合并区，必须在交付前修正。
+
+
 ## 启用时检查版本
 
 每次实际使用本技能时，在处理业务前运行一次 `node "<本技能绝对目录>/scripts/check-update.mjs"`，用当前加载的 SKILL.md 所在目录替换占位符。Windows 找不到 node 时可使用 Codex 自带的 Node。仅访问本技能的公开 GitHub 仓库，不传业务数据。不要修改网络设置或绕过权限。
@@ -136,3 +147,4 @@ The builder and validator share `report_contract.mjs`: unconfirmed configuration
 For skill regression testing, first replay the reference's own data/evidence, then test another category. Record remaining discrepancies honestly. Synthetic fixtures test code only and must never be delivered as market findings. Return only the requested workbook and a brief test finding unless the user asks for intermediates.
 
 Keep mechanical validation and editorial review separate. Record concrete text/evidence findings using `conclusion-review.md`; neither a structural PASS nor a self-assigned score proves decision quality or faithful reproduction of a reference.
+母表品牌标色强制检查：环比、同比各自按该页 Z 列角色和 K 列品牌名，匹配该页 B 列同名品牌，不能按行号套色。两侧品牌同色，Z 使用母表角色标签色。飙升黄、公司蓝、竞品青、新进粉。上期无该品牌时只标本期。逐页校验实际填充色，漏色或错色须修复后交付。

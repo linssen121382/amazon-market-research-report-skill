@@ -77,8 +77,10 @@
 - Critical template anchors match: title, market section, period bands, comparison band, role column, conclusion header/body, total row, fonts, fills, borders, number formats, freeze panes, and merged ranges.
 - Column widths and ordinary data-row heights follow the reference; no sheet-wide autofit was used.
 - The conclusion panel spans the reference's multi-column block. A single extremely wide `AA` column is a failure.
-- Conclusion prose is placed in merged multi-row blocks; it does not inflate normal market-table rows or create large white gaps between brands.
+- Conclusion prose is placed in exactly one merged area from AA7 through AF on the last narrative row; it does not inflate normal market-table rows or create large white gaps between brands.
 - Titles, headers, numbers, URLs, and narrative are not clipped.
 - Read the last line of EVERY conclusion section in rendered output. The `.layout.json` text/height check is only a guard, not visual certification. Test long Chinese text and multi-paragraph sections.
 - Regression: old unconfirmed jobs, missing company sections, partial windows marked complete, invalid evidence IDs and over-short narrative blocks must fail. Same-data reference replay evaluates content; another-category run evaluates transfer, not identical findings.
 - No blank default sheet or overlapping object remains.
+
+- 强制执行 scripts/validate_brand_layout.py。左侧 A:Z 品牌对比，AA7:AF末行仅一块可编辑合并正文，AG 起辅助截图。逐条核对正文及截图与修订后的数据一致。
